@@ -1136,6 +1136,8 @@ class GuiVirtualCaptureController:
             state.buffer_only = is_capture or self.force_buffer_only
             state.context[GAME_LOCALE_KEY] = self.game_locales.get(source.source_id, "auto")
             track_names.set_stream_locale(source.source_id, state.context[GAME_LOCALE_KEY])
+            # A new run decides its console language again from its own race counters.
+            track_names.set_stream_console_language(source.stream_label, None)
             self._source_contexts[source.source_id] = state.context
             states.append(state)
         if not states:
@@ -1898,6 +1900,7 @@ class IncrementalSourceState:
             timestamp=frame_index / float(self.context["fps"]),
             source_rule="incremental_exact_scan_race_number_detection",
         )
+        console_language = self._observe_console_language(path)
         event_bus.emit(
             "RACE_NUMBER_DETECTED",
             source_id=self.source.source_id,
@@ -1906,8 +1909,32 @@ class IncrementalSourceState:
             frame_index=frame_index,
             race_sequence=race_sequence,
             message=f"race-number frame saved for race {race_sequence}",
-            data={"path": str(path), "confidence": float(detection.get("confidence", 0.0))},
+            data={"path": str(path), "confidence": float(detection.get("confidence", 0.0)),
+                  "consoleLanguage": console_language},
         )
+
+    def _observe_console_language(self, counter_path: Any) -> str | None:
+        """The stream's console language after this race counter (counter_language.StreamLanguage); the track cards
+        read after a decision use that language's names only. Not detected when the organiser chose a language."""
+        from mk8dx_tournament_extraction import counter_language  # noqa: WPS433
+
+        stream = self.source.stream_label
+        if track_names.game_locale(stream) != "auto":
+            return None
+        state = getattr(self, "_console_language_state", None)
+        if state is None:
+            state = self._console_language_state = counter_language.StreamLanguage()
+        try:
+            language = counter_language.frame_language(Path(counter_path))[0] if counter_path else None
+        except Exception as exc:  # a counter that cannot be scored is no evidence
+            print(f"[Live] {stream}: race counter not scored for the console language ({exc})", flush=True)
+            language = None
+        before = state.code
+        decided = state.observe(language)
+        if decided != before:
+            track_names.set_stream_console_language(stream, decided)
+            print(f"[Live] {stream}: console language {decided or 'open again'} from the race counters", flush=True)
+        return decided
 
     def _handle_score_detection(self, detection: dict[str, Any], event_bus: GuiEventBus) -> None:
         frame_index = int(detection.get("frame_number") or 0)

@@ -52,7 +52,8 @@ def test_the_display_catalog_leaves_recognition_languages_alone():
     assert track_names.game_locale("dashboard-feed") == game_messages.AUTO
     assert track_names.ocr_languages(track_names.game_locale("dashboard-feed")) == ("en", "nl")
     pairs = track_names.vocabulary([(0, "Mario Kart Stadium", "Mario Kart-Stadion")], game_messages.AUTO)
-    assert pairs == [("Mario Kart Stadium#en-GB", "Mario Kart Stadium"), ("Mario Kart Stadium#nl-NL", "Mario Kart-Stadion")]
+    assert pairs[:2] == [("Mario Kart Stadium#en-GB", "Mario Kart Stadium"), ("Mario Kart Stadium#nl-NL", "Mario Kart-Stadion")]
+    assert len(pairs) == 15  # auto matches the names of all 15 game locales
 
 
 def _confirmed_rows(points):

@@ -246,6 +246,13 @@ antes de a confirmares. Uma limitação conhecida: o Tournament Live pode export
 um total acumulado mal lido, e a revisão no site não consegue editar o nome nem o total observados (vê
 [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Sem um idioma escolhido, as ferramentas detetam sozinhas o idioma de cada consola a partir do contador de corrida no
+início de cada corrida ("1st Race", "Race 1", "Rennen 1", ...): assim que dois contadores mostram o mesmo idioma, os
+nomes das pistas passam a ser lidos só nesse idioma. No Tournament Live continua a poder escolher o idioma por
+consola; um idioma escolhido é usado tal como escolhido. Uma pista não reconhecida fica `UNKNOWN` no livro e as
+restantes corridas são exportadas normalmente; o ficheiro de resultados omite essa corrida, por isso preencha a pista
+no livro antes de o importar.
+
 As ferramentas leem o jogo nos seus 15 idiomas de consola. O Tournament Live passou num teste de aceitação físico a
 1× com o pacote v0.2.2: três PC de origem reproduziram vídeos de qualificação gravados nas suas próprias placas de
 captura ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). Uma reprodução de vídeo sem placa

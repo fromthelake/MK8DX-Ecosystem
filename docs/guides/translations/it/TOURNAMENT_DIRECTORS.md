@@ -243,6 +243,13 @@ di confermarla. Una limitazione nota: Tournament Live può esportare un risultat
 letto male, e il controllo sul sito non può modificare il nome o il totale osservato (vedi
 [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Senza una lingua scelta, gli strumenti riconoscono da soli la lingua di ogni console dal contatore di gara all'inizio
+di ogni gara ("1st Race", "Race 1", "Rennen 1", ...): appena due contatori mostrano la stessa lingua, i nomi dei
+tracciati vengono letti solo in quella lingua. In Tournament Live puoi comunque scegliere la lingua per ogni console;
+una lingua scelta viene usata così com'è. Un tracciato non riconosciuto resta `UNKNOWN` nella cartella di lavoro e le
+altre gare vengono esportate normalmente; il file dei risultati omette quella gara, quindi inserisci il tracciato
+nella cartella di lavoro prima di importarla.
+
 I tool leggono il gioco nelle sue 15 lingue della console. Tournament Live ha superato una prova di accettazione fisica a 1× con il
 pacchetto v0.2.2: tre PC sorgente hanno riprodotto video di qualificazione registrati nelle proprie schede di acquisizione
 ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). Una riproduzione video senza scheda di acquisizione

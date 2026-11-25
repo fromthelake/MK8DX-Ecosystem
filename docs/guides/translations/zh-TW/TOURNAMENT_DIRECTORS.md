@@ -216,6 +216,10 @@ OCR 可能會讀錯名稱、名次或累計分數。在確認之前，請把每�
 而網站的審核無法編輯觀察到的名稱或總分（請見
 [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)）。
 
+未選擇語言時，工具會根據每場比賽開頭的比賽計數（"1st Race"、"Race 1"、"Rennen 1" 等）自行判斷每台主機的語言：
+一旦兩個計數顯示同一種語言，之後的賽道名稱只依該語言讀取。在 Tournament Live 中仍可為每台主機選擇語言，所選語言會照原樣使用。
+未辨識的賽道在活頁簿中保持為 `UNKNOWN`，其餘比賽照常匯出；結果檔案會略去該場比賽，因此請在匯入前於活頁簿中填寫其賽道。
+
 這些工具可以讀取主機全部 15 種語言的遊戲畫面。Tournament Live 使用
 v0.2.2 套件通過了一次實體 1× 驗收執行：三台訊號來源電腦把錄好的預賽影片播放到各自的擷取卡中
 （[issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)）。沒有擷取卡的影片重播

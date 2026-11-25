@@ -250,6 +250,12 @@ opname voordat je hem bevestigt. Een bekende beperking: Tournament Live kan een 
 een verkeerd gelezen opgeteld totaal, en de controle op de website kan de waargenomen naam of het totaal niet
 aanpassen (zie [Tournament Live op een lokale laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Zonder gekozen taal bepalen de tools de taal van elke console zelf, aan de raceteller aan het begin van elke
+race ("1st Race", "Race 1", "Rennen 1", ...): zodra twee tellers dezelfde taal tonen, worden baannamen alleen nog in
+die taal gelezen. In Tournament Live kun je de taal per console nog steeds kiezen; een gekozen taal wordt gebruikt
+zoals gekozen. Een baan die niet herkend wordt, blijft `UNKNOWN` in de werkmap en de andere races worden gewoon
+geëxporteerd; het resultaatbestand laat die race weg, dus vul de baan in de werkmap in voordat je hem importeert.
+
 De tools lezen het spel in de 15 consoletalen. Tournament Live doorstond een fysieke acceptatierun op 1× met het
 v0.2.2-pakket: drie bron-pc's speelden opgenomen kwalificatievideo's af in hun eigen capturekaarten
 ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). Een videoreplay zonder capturekaart

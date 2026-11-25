@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from typing import Sequence
 
+from mk8dx_tournament_extraction import TRACK_PLACEHOLDER, races_with_missing_track
 from mk8dx_tournament_extraction.spreadsheet_text import csv_imported_rows
 
 from .recorded_export import write_recorded_results
@@ -187,13 +188,20 @@ def _publish_ocr_payload(payload: dict[str, object], args: argparse.Namespace) -
         # Formula-like names carry the export's protecting apostrophe; read the real names.
         rows = csv_imported_rows(csv.DictReader(handle))
     output_path = csv_path.with_name(csv_path.name.replace("_Tournament_Results.csv", "_TournamentRaceResultsV1.json"))
+    # A race whose track was not recognised keeps UNKNOWN in the workbook for the organiser; the other races of the
+    # recording are exported all the same.
+    missing = races_with_missing_track(rows)
     write_recorded_results(
         rows,
         output_path,
         session_id=args.session_id,
         producer_version=args.producer_version,
         created_at_ms=args.created_at_ms if args.created_at_ms is not None else time.time_ns() // 1_000_000,
+        skip_missing_tracks=True,
     )
+    if missing:
+        listed = ", ".join(f"{video or 'session'} race {race}" for video, race in missing)
+        print(f"Track not recognised ({TRACK_PLACEHOLDER} in the workbook; fill it in there): {listed}")
     return output_path
 
 

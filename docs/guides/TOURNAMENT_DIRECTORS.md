@@ -242,6 +242,12 @@ you confirm it. One known limitation: Tournament Live can export a correct race 
 cumulative total, and the website review cannot edit the observed name or total (see
 [Tournament Live on a local laptop](../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Without a chosen language the tools find each console's language themselves, from the race counter at the
+start of every race ("1st Race", "Race 1", "Rennen 1", ...): once two counters show the same language, track names
+are read in that language only. In Tournament Live you can still choose the language per console; a chosen
+language is used as chosen. A track that is not recognized stays `UNKNOWN` in the workbook and the other races are
+exported as usual; the result file leaves that race out, so fill in its track in the workbook before you import it.
+
 The tools read the game in its 15 console languages. Tournament Live passed a physical 1× acceptance run with the
 v0.2.2 package: three source PCs played recorded qualification videos into their own capture cards
 ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). A video replay without a capture card
