@@ -15,6 +15,11 @@ updates:
     # results (#99). An OpenCV upgrade is a coordinated, measured change in all three, never one bump.
     ignore:
       - dependency-name: "@techstark/opencv-js"
+      # mysql2 3.26 no longer fetches the server RSA key over a non-TLS connection, so MySQL with
+      # caching_sha2_password fails to sign in after a restart (#279). Lift when backend/api connects with TLS
+      # or a pinned serverPublicKey, tested on MariaDB, MySQL and MySQL 8.4.
+      - dependency-name: mysql2
+        versions: [">=3.26"]
     groups:
       minor-patch:
         applies-to: version-updates
@@ -29,6 +34,10 @@ updates:
     # results (#99). An OpenCV upgrade is a coordinated, measured change in all three, never one bump.
     ignore:
       - dependency-name: "org.opencv:opencv"
+      # Compose BOM 2026.12 brings Compose 1.13, which needs compileSdk 37.1; the app compiles against 37 (#280).
+      # Lift together with a compileSdk bump and a device check.
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">=2026.12.0"]
     groups:
       minor-patch:
         applies-to: version-updates
