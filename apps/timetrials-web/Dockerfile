@@ -1,4 +1,4 @@
-FROM node:26.13.0-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS build
+FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS build
 WORKDIR /build/apps/timetrials-web
 COPY apps/timetrials-web/package.json apps/timetrials-web/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -10,7 +10,7 @@ COPY packages/assets/web-asset-selection-v1.json /build/packages/assets/web-asse
 COPY tooling/assets/materialize_collection.mjs /build/tooling/assets/materialize_collection.mjs
 RUN node /build/tooling/assets/materialize_collection.mjs web /build/web-assets
 
-FROM node:26.13.0-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS scanner
+FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS scanner
 WORKDIR /build/apps/timetrials-scanner-web
 COPY apps/timetrials-scanner-web/package.json apps/timetrials-scanner-web/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -23,7 +23,7 @@ RUN mkdir -p public && node /build/tooling/assets/materialize_collection.mjs sca
 RUN npm run sync-assets
 RUN MK8_BASE_PATH=/scanner/ npm run build
 
-FROM caddy:2.11.8-alpine@sha256:f6228111e5fafa1a5238258d0858e103f10599b8d1659a146e7726681a002bb9
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY apps/timetrials-web/index.html apps/timetrials-web/manifest.webmanifest apps/timetrials-web/sw.js apps/timetrials-web/assetlinks.json /srv/
 COPY apps/timetrials-web/assetlinks.json /srv/.well-known/assetlinks.json
 COPY apps/timetrials-web/styles /srv/styles
