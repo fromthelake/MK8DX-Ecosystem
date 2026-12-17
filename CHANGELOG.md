@@ -8,6 +8,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 - The READMEs in all 15 languages now state that Tournament Live's automatic result recognition requires
   at least six visible player rows and processes races with 6–12 players. Recording video with fewer
   players remains possible; those results need manual entry.
+- The A2 relocation helper accepts installations from 0.2.12 on, whose scheduled tasks start through
+  `windows_startup.py`, and recreates the website container from the new package folder after a move.
 
 ## 0.2.12 — 2026-11-17
 
