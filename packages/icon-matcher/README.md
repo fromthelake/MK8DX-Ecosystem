@@ -137,7 +137,7 @@ MK8DX_RECOGNITION_PACK="$PWD/.pack" ...                                         
 ```
 
 The output is deterministic (no random numbers, sorted keys, LF). `--check` is byte-exact under the pinned
-`requirements-dev.txt` (numpy 2.5.4, OpenCV 5.0); another numpy can change float32 sums in the last bit, which the
+`requirements-dev.txt` (numpy 2.5.5, OpenCV 5.0); another numpy can change float32 sums in the last bit, which the
 replays tolerate (scores within 1e-6, decisions identical). Cases within 1e-5 of the 0.80 score or 0.02 margin gate
 carry `"boundary": true` and are reported rather than failed. The context replays have no known exceptions: Python,
 TypeScript and Java must give identical decisions for every `context-v1` case. `python/tests/test_reference_bank_matches_pack.py` checks that the PNG-built Python
