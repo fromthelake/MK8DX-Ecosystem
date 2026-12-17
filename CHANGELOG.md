@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+## 0.2.13 — 2026-12-17
+
 - Tournament Processor and Live read the track card in all 15 game languages when no game language is chosen
   (`auto`). The card is first read as before (English and Dutch OCR), but matched against the names of all ten
   Latin-script languages, so a console in US English, French, German, Spanish, Italian or Portuguese no longer
@@ -17,8 +19,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   language (German `GBA Schneeland` beside `GBA Cheese Land`) cannot take its place. A chosen game language reads
   once, in that language's script, against its names in both regions (English, French and Spanish have a UK/EU and
   a US variant) plus UK English and Dutch as a safety net. A card that names no track keeps the raw read, and the
-  organiser fills in the track. On the 32 own test recordings: 672 of 684 races get the right track, none a wrong
-  one.
+  organiser fills in the track. On the 32 own test recordings: 683 of 684 races get the right track, none a wrong
+  one (the other has no track card and stays `UNKNOWN`).
 - Tournament Live also takes each console's language from its race counters, with LiveTrial's rule: two counters
   in one language decide it, a counter in another language before that restarts the count, and three counters in a
   row in another language open it again (the Switch's language was changed). Track cards read after the decision
