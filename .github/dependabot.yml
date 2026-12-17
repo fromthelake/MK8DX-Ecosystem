@@ -35,7 +35,7 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
   - package-ecosystem: pip
-    directories: [/, /apps/timetrials-desktop/vision-runtime, /packages/tournament-extraction/python, /tooling/tournament]
+    directories: [/, /apps/timetrials-desktop/vision-runtime, /packages/icon-matcher/python, /packages/tournament-extraction/python, /tooling/tournament]
     schedule: {interval: weekly, day: monday, time: "06:00", timezone: Europe/Amsterdam}
     cooldown: {default-days: 3}
     open-pull-requests-limit: 3
