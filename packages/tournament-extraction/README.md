@@ -18,6 +18,36 @@ label; names are never silently merged into central Players.
 The package does not own recorded file discovery or live capture-card,
 reconnect, rolling-buffer, dashboard, OBS, or session behavior.
 
+### Track names and the console language
+
+The track card prints the name in the console's game language. Live and the
+Processor read it through the same rules (`track_names.py`, names of all 96
+tracks in the 15 game locales in `track-names-v1.json`, built from Clean Assets
+by `tooling/tournament/build_track_names.py`; matching by the central
+`mk8dx_icon_matcher.name_match.match_title`):
+
+- **A chosen locale** (Live per console, recorded video
+  `MK8DX_TOURNAMENT_GAME_LOCALE`): one read in that language's OCR script,
+  against its names in both regions (English, French and Spanish have two) plus
+  UK English and Dutch as a safety net.
+- **The console language of the race counters** (`counter_language.py`, only
+  with `auto`): each saved counter (`Race_NNN/1RaceNumber`) is scored against the
+  built-in English/Dutch counter templates and the `race` entries of
+  `locale_templates.json`; `StreamLanguage` decides after two counters in one
+  language and re-opens after three in a row of another (LiveTrial's rule). The
+  card is then read once against that language's names only.
+- **Otherwise (`auto`)**: English/Dutch OCR against the ten Latin-script
+  locales, then the Cyrillic, Japanese, Korean and Chinese readers, each against
+  its own names, until one names a track.
+
+No match keeps the raw read, so the race shows `UNKNOWN` or the read for the
+organiser. A wrong track is the outcome to avoid: no name means two tracks in
+any two locales, and similar names across languages (97 Latin-script pairs)
+cost a decline, not a wrong track. The canonical boundary still refuses a race
+without a track; the Processor's analysis run leaves such a race out of the
+result file (`skip_missing_tracks`) and keeps it in the workbook. Tests:
+`tests/tournament/test_track_names.py`.
+
 The `engine` subpackage is the extracted proven OCR/frame-selection
 implementation. It accepts product-owned paths through:
 

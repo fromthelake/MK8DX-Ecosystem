@@ -243,6 +243,13 @@ du es bestätigst. Eine bekannte Einschränkung: Tournament Live kann ein korrek
 Gesamtpunktzahl exportieren, und die Prüfung auf der Website kann den beobachteten Namen oder die Gesamtpunktzahl nicht bearbeiten (siehe
 [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Ohne gewählte Sprache erkennen die Tools die Sprache jeder Konsole selbst, am Rennzähler zu Beginn jedes Rennens
+("1st Race", "Race 1", "Rennen 1", ...): Sobald zwei Zähler dieselbe Sprache zeigen, werden Streckennamen nur noch in
+dieser Sprache gelesen. In Tournament Live kannst du die Sprache weiterhin pro Konsole wählen; eine gewählte Sprache
+wird wie gewählt verwendet. Eine nicht erkannte Strecke bleibt `UNKNOWN` in der Arbeitsmappe, und die übrigen Rennen
+werden wie gewohnt exportiert; die Ergebnisdatei lässt dieses Rennen aus, trage die Strecke also vor dem Import in
+der Arbeitsmappe ein.
+
 Die Tools lesen das Spiel in seinen 15 Konsolensprachen. Tournament Live hat mit dem Paket v0.2.2 einen physischen
 1×-Abnahmelauf bestanden: Drei Quell-PCs spielten aufgezeichnete Qualifikationsvideos in ihre eigenen Capture-Karten ab
 ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). Eine Videowiedergabe ohne Capture-Karte
