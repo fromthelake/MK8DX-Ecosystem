@@ -29,10 +29,6 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   as usual (as Tournament Live already did). The confirmed import (`mk8dx-tournament-processor`) still refuses a
   race without a track.
 
-- Public test set: the labels no longer name a ghost on the three solo-record screens (en, es, ko), where no ghost
-  card is shown, and the ghost kart on `result-ja-won.png` is Biddybuggy (`body.buggybud`), not the black GLA. The
-  old values had been copied from scanner guesses; the scorer now reports the ghost kart on that frame as a miss.
-
 - The READMEs in all 15 languages now state that Tournament Live's automatic result recognition requires
   at least six visible player rows and processes races with 6–12 players. Recording video with fewer
   players remains possible; those results need manual entry.

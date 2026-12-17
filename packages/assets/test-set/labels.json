@@ -47,6 +47,9 @@
      "character": "character_variant.yoshi.020_yellow",
      "kart": "body_variant.pipe_frame.022_yellow",
      "glider": "glider_variant.super_glider.043_yellow"
+    },
+    "ghost": {
+     "glider": "glider_variant.peach_parasol.000_daisy"
     }
    },
    "labelSource": "web scanner reading (lap sums verified), checked against the image; owner to confirm"
@@ -67,6 +70,10 @@
      "character": "character_variant.yoshi.020_yellow",
      "kart": "body_variant.pipe_frame.022_yellow",
      "glider": "glider_variant.super_glider.043_yellow"
+    },
+    "ghost": {
+     "character": "character.ludwig",
+     "kart": "body_variant.standard_quad.025_mario_gold"
     }
    },
    "labelSource": "web scanner reading (lap sums verified), checked against the image; owner to confirm"
@@ -102,7 +109,7 @@
     },
     "ghost": {
      "character": "character.baby_mario",
-     "kart": "body.buggybud",
+     "kart": "body_variant.gla.000_black",
      "glider": "glider.super_glider"
     }
    },
@@ -124,6 +131,9 @@
      "character": "character_variant.yoshi.020_yellow",
      "kart": "body_variant.pipe_frame.022_yellow",
      "glider": "glider_variant.super_glider.043_yellow"
+    },
+    "ghost": {
+     "character": "character_variant.yoshi.021_white"
     }
    },
    "labelSource": "web scanner reading (lap sums verified), checked against the image; owner to confirm"
