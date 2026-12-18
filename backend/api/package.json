@@ -47,6 +47,7 @@
     "fast-uri@^3": "3.1.9",
     "fast-uri@^4": "4.2.3",
     "minimatch": "11.0.13",
+    "glob": "14.0.9",
     "unzipper": "0.12.5"
   },
   "devDependencies": {
