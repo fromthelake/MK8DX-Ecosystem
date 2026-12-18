@@ -9,6 +9,7 @@ useless without it. The newest seven backups are kept.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -25,6 +26,41 @@ sys.path.insert(0, str(ROOT / "tooling"))
 PHRASE_FILE = "backup-recovery-code.dpapi"
 TASK_NAME = "MK8DX backup"
 KEEP = 7
+
+
+def installation_id(state: Path) -> str:
+    """Eight hex characters naming one installation: its state folder. A restore or update into the same folder
+    keeps it; a second installation (a test, a move rehearsal, a restore drill) gets its own."""
+    return hashlib.sha256(str(Path(state).resolve()).casefold().encode("utf-8")).hexdigest()[:8]
+
+
+def task_name(base: str, state: Path) -> str:
+    """Scheduled jobs carry the installation id, so two installations for one user never take over each
+    other's jobs (before v0.2.14 the names were fixed: "MK8DX backup", "MK8DX certificate renewal", "MK8DX start")."""
+    return f"{base} {installation_id(state)}"
+
+
+def _remove_legacy_task(base: str, state: Path) -> str:
+    """Remove a job under the old fixed name, but only when it runs for this installation's state folder.
+    Returns "removed", "absent", "other" (it belongs to another installation and stays) or "failed"."""
+    needle = f'--state-dir "{Path(state)}"'
+    if sys.platform != "win32":
+        from tooling import host_platform
+        text = host_platform.scheduled_text(base)
+        if text is None:
+            return "absent"
+        if str(Path(state)) not in text:
+            return "other"
+        return host_platform.unschedule(base)
+    name = _quote(base)
+    script = (f"$t=Get-ScheduledTask -TaskName {name} -ErrorAction SilentlyContinue;"
+              "if (-not $t) { 'absent' } "
+              f"elseif (-not ($t.Actions | Where-Object {{ $_.Arguments -and $_.Arguments.Contains({_quote(needle)}) }})) {{ 'other' }} "
+              f"else {{ Unregister-ScheduledTask -TaskName {name} -Confirm:$false -ErrorAction Stop; 'removed' }}")
+    run = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                         capture_output=True, text=True, check=False)
+    answer = run.stdout.strip()
+    return answer if run.returncode == 0 and answer in ("removed", "absent", "other") else "failed"
 
 
 def default_backup_root() -> Path:
@@ -127,11 +163,15 @@ def register_daily_task(state: Path, python: str, when: str = "03:00") -> bool:
     """The nightly encrypted backup (catches up after a missed night)."""
     if sys.platform != "win32":
         from tooling import host_platform
-        return host_platform.schedule(TASK_NAME, [python, str(ROOT / "tooling" / "auto_backup.py"), "run",
-                                                  "--state-dir", str(state)], daily=when)
-    trigger = _daily(when)
-    task = _windows_task("backup", state, python)
-    return bool(task and _register_task(TASK_NAME, *task, trigger))
+        made = host_platform.schedule(task_name(TASK_NAME, state), [python, str(ROOT / "tooling" / "auto_backup.py"),
+                                      "run", "--state-dir", str(state)], daily=when)
+    else:
+        trigger = _daily(when)
+        task = _windows_task("backup", state, python)
+        made = bool(task and _register_task(task_name(TASK_NAME, state), *task, trigger))
+    if made:
+        _remove_legacy_task(TASK_NAME, state)
+    return made
 
 
 CA_TASK_NAME = "MK8DX certificate renewal"
@@ -142,11 +182,15 @@ def register_ca_renewal(state: Path, python: str, when: str = "03:30") -> bool:
     certificate with HTTPS verification (ADR-0223)."""
     if sys.platform != "win32":
         from tooling import host_platform
-        return host_platform.schedule(CA_TASK_NAME, [python, str(ROOT / "tooling" / "install.py"), "maintain-ca",
-                                                     "--qa-offline-candidate", "--state-dir", str(state)], daily=when)
-    trigger = _daily(when)
-    task = _windows_task("ca", state, python)
-    return bool(task and _register_task(CA_TASK_NAME, *task, trigger))
+        made = host_platform.schedule(task_name(CA_TASK_NAME, state), [python, str(ROOT / "tooling" / "install.py"),
+                                      "maintain-ca", "--qa-offline-candidate", "--state-dir", str(state)], daily=when)
+    else:
+        trigger = _daily(when)
+        task = _windows_task("ca", state, python)
+        made = bool(task and _register_task(task_name(CA_TASK_NAME, state), *task, trigger))
+    if made:
+        _remove_legacy_task(CA_TASK_NAME, state)
+    return made
 
 
 START_TASK_NAME = "MK8DX start"
@@ -165,21 +209,24 @@ def ensure_docker_autostart(state: Path, python: str) -> str:
     task = _windows_task("start", state, python)
     if task is None:
         return "pythonw-not-found"
-    registered = _register_task(START_TASK_NAME, *task, "New-ScheduledTaskTrigger -AtLogOn -User $who",
-                                delay="PT2M")
+    registered = _register_task(task_name(START_TASK_NAME, state), *task,
+                                "New-ScheduledTaskTrigger -AtLogOn -User $who", delay="PT2M")
+    if registered:
+        _remove_legacy_task(START_TASK_NAME, state)
     return "enabled" if registered else "failed"
 
 
-def disable_docker_autostart() -> str:
-    """The wizard's off choice also removes an earlier MK8DX sign-in task."""
+def disable_docker_autostart(state: Path) -> str:
+    """The wizard's off choice also removes this installation's MK8DX sign-in task (and its old fixed-name one)."""
     if sys.platform != "win32":
         return "off"
-    script = (f"$t=Get-ScheduledTask -TaskName {_quote(START_TASK_NAME)} -ErrorAction SilentlyContinue;"
-              f"if ($t) {{ Unregister-ScheduledTask -TaskName {_quote(START_TASK_NAME)} "
-              "-Confirm:$false -ErrorAction Stop }")
+    name = _quote(task_name(START_TASK_NAME, state))
+    script = (f"$t=Get-ScheduledTask -TaskName {name} -ErrorAction SilentlyContinue;"
+              f"if ($t) {{ Unregister-ScheduledTask -TaskName {name} -Confirm:$false -ErrorAction Stop }}")
     run = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
                          capture_output=True, text=True, check=False)
-    return "off" if run.returncode == 0 else "failed"
+    legacy = _remove_legacy_task(START_TASK_NAME, state)
+    return "off" if run.returncode == 0 and legacy != "failed" else "failed"
 
 
 def wait_for_docker(timeout_s: float = 900.0, poll_s: float = 10.0) -> bool:
@@ -201,26 +248,33 @@ def enable(state: Path, python: str) -> dict:
     return {"recoveryCode": code, "task": register_daily_task(state, python), "folder": str(default_backup_root())}
 
 
-def remove_daily_task() -> str:
-    """Undo `register_daily_task`: "removed", "absent" or "failed". A2 schedules only this one nightly
-    job (Windows task, systemd user timer or LaunchAgent); it never uses cron."""
+def remove_daily_task(state: Path) -> str:
+    """Undo `register_daily_task` for this installation: "removed", "absent" or "failed". A2 schedules only this
+    one nightly job (Windows task, systemd user timer or LaunchAgent); it never uses cron. An old fixed-name job
+    for this state folder goes too; one for another installation stays."""
+    legacy = _remove_legacy_task(TASK_NAME, state)
+    if legacy == "failed":
+        return "failed"
     if sys.platform != "win32":
         from tooling import host_platform
-        return host_platform.unschedule(TASK_NAME)
-    name = _quote(TASK_NAME)
+        answer = host_platform.unschedule(task_name(TASK_NAME, state))
+        return "removed" if legacy == "removed" and answer == "absent" else answer
+    name = _quote(task_name(TASK_NAME, state))
     script = (f"$t=Get-ScheduledTask -TaskName {name} -ErrorAction SilentlyContinue;"
               f"if (-not $t) {{ 'absent' }} else {{ Unregister-ScheduledTask -TaskName {name} -Confirm:$false "
               "-ErrorAction Stop; 'removed' }")
     run = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
                          capture_output=True, text=True, check=False)
     answer = run.stdout.strip()
-    return answer if run.returncode == 0 and answer in ("removed", "absent") else "failed"
+    if run.returncode != 0 or answer not in ("removed", "absent"):
+        return "failed"
+    return "removed" if legacy == "removed" else answer
 
 
-def disable() -> dict:
+def disable(state: Path) -> dict:
     """The box "Make a backup every night" unticked: no nightly job any more. The stored recovery code stays, so
     the backups made so far still open and ticking it again later keeps the same code."""
-    return {"task": remove_daily_task(), "folder": str(default_backup_root())}
+    return {"task": remove_daily_task(state), "folder": str(default_backup_root())}
 
 
 def backup_with_stored_code(state: Path, output: Path) -> Path:

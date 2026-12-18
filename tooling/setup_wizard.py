@@ -533,13 +533,13 @@ class Wizard:
     def finish(self, shortcut: bool, autostart: bool = True, backups: bool = True, new_code: bool = False):
         from tooling import auto_backup
         result = {"autostart": (auto_backup.ensure_docker_autostart(self.state, sys.executable) if autostart
-                                else auto_backup.disable_docker_autostart())}
+                                else auto_backup.disable_docker_autostart(self.state))}
         had_code = self.installed() and auto_backup.has_recovery_code(self.state)
         if backups and self.installed():
             result.update(auto_backup.enable(self.state, sys.executable))
         elif self.installed():
             # Unticked in MK8DX beheer: an earlier Finish may have made the nightly job; remove it.
-            result["backupTask"] = auto_backup.disable()["task"]
+            result["backupTask"] = auto_backup.disable(self.state)["task"]
         if new_code and had_code:
             # Shown once, like the first code; backups made before keep the old one (not re-encrypted).
             result.update({"recoveryCode": auto_backup.rotate_recovery_code(self.state), "recoveryCodeRotated": True,

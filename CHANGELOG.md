@@ -5,6 +5,13 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- A2 scheduled jobs carry the installation they belong to: "MK8DX backup", "MK8DX certificate renewal" and "MK8DX start"
+  now end in eight characters derived from the installation's state folder (Windows tasks, systemd user units,
+  LaunchAgents). A second A2 installation for the same user, such as a test, a move rehearsal or a restore drill,
+  no longer takes over the first one's nightly backup, certificate renewal and start. On update or Finish, an old
+  fixed-name job is removed only when it runs for this installation's folder; a job of another installation stays.
+  The uninstall commands in the A2 guides match both the old and the new names.
+
 ## 0.2.13 — 2026-12-17
 
 - Tournament Processor and Live read the track card in all 15 game languages when no game language is chosen
