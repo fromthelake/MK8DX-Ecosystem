@@ -106,18 +106,18 @@ def asset_path(asset_type: str, index: int | str | None) -> str:
     return str(path) if path.exists() else ""
 
 
-def match_track_name(track_name: str, track_list: list[tuple[int, str, str, int, str]], locale: str = "auto") -> str:
+def match_track_name(track_name: str, track_list: list[tuple[int, str, str, int, str]], locale: str = "auto",
+                     locales: tuple[str, ...] | None = None) -> str:
     """The English (UK) name of the track an OCR read names, by the central title matcher
     (packages/icon-matcher name_match.match_title, the same rule as LiveTrial; CENTRAL_RECOGNITION
-    section 8.6) over the English and Dutch names. A read it does not accept - or no central
-    matcher - returns the read itself, so the track stays unmatched for the Director instead of
-    becoming the nearest wrong track."""
+    section 8.6) over the game locale's names (all 15 for auto, track_names.name_locales), or of
+    `locales`. A read it does not accept - or no central matcher - returns the read itself, so the
+    track stays unmatched for the Director instead of becoming the nearest wrong track."""
     try:
         import mk8dx_icon_matcher.name_match as name_match
     except ImportError:
         return track_name
-    # A console's chosen game locale adds its own track names (languages roadmap A2).
-    vocab = track_names.vocabulary(track_list, locale)
+    vocab = track_names.vocabulary(track_list, locale, locales)
     found = name_match.match_title(track_name, vocab)
     return found.key.split("#", 1)[0] if found.key else track_name
 
@@ -174,8 +174,8 @@ def extract_track_metadata(track_entry: dict[str, Any]) -> TrackMetadata:
             error=f"could not read {crop_path}",
         )
     try:
-        raw_text, confidence = extract_track_text_from_image(image, locale)
-        track_name = match_track_name(raw_text.strip(), tracks_list, locale) if raw_text.strip() else ""
+        raw_text, confidence, track_name = read_track_card(image, tracks_list, locale,
+                                                           track_names.stream_console_language(stream_id))
         cup_name = get_cup_name(track_name, tracks_list)
         track_id = get_track_id(track_name, tracks_list)
         catalog_match = lookup_track_catalog(track_name)
@@ -220,11 +220,39 @@ def extract_track_metadata(track_entry: dict[str, Any]) -> TrackMetadata:
         )
 
 
-def extract_track_text_from_image(image: Any, locale: str = "auto") -> tuple[str, float]:
+def read_track_card(image: Any, tracks_list: list[tuple[int, str, str, int, str]],
+                    locale: str = "auto", console_language: str | None = None) -> tuple[str, float, str]:
+    """(raw read, confidence, UK track name or "") of a track card: each read of track_names.track_card_attempts in
+    turn until one names a track. A chosen locale reads as chosen; with auto, the console language the stream's race
+    counters show (counter_language) reads that language's names only; otherwise every language (Latin first, then
+    the other scripts). An explicit MK8_TRACK_EASYOCR_LANGS reads once. Without a match the first read is kept, as
+    the text the Director sees."""
+    if os.environ.get("MK8_TRACK_EASYOCR_LANGS", "").strip():
+        attempts: tuple = ((tuple(TRACK_EASYOCR_LANGS), None),)
+    else:
+        attempts = track_names.track_card_attempts(locale, console_language)
+    english_names = {track[1] for track in tracks_list}
+    first: tuple[str, float] | None = None
+    for languages, locales in attempts:
+        raw_text, confidence = extract_track_text_from_image(image, locale, languages)
+        if first is None:
+            first = (raw_text, confidence)
+        if not raw_text.strip():
+            continue
+        matched = match_track_name(raw_text.strip(), tracks_list, locale, locales)
+        if matched in english_names:
+            return raw_text, confidence, matched
+    raw_text, confidence = first or ("", 0.0)
+    return raw_text, confidence, raw_text.strip()
+
+
+def extract_track_text_from_image(image: Any, locale: str = "auto",
+                                  languages: tuple[str, ...] | None = None) -> tuple[str, float]:
     (x1, y1), (x2, y2) = TRACK_NAME_ROI
     roi = image[y1:y2, x1:x2]
-    languages = (tuple(TRACK_EASYOCR_LANGS) if os.environ.get("MK8_TRACK_EASYOCR_LANGS", "").strip()
-                 else track_names.ocr_languages(locale))
+    if languages is None:
+        languages = (tuple(TRACK_EASYOCR_LANGS) if os.environ.get("MK8_TRACK_EASYOCR_LANGS", "").strip()
+                     else track_names.ocr_languages(locale))
     reader = _get_easyocr_reader(languages)
     if reader is None:
         raise RuntimeError("easyocr is not importable for baseline TrackName OCR")

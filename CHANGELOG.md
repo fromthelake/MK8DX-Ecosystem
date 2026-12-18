@@ -5,6 +5,39 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- A2 scheduled jobs carry the installation they belong to: "MK8DX backup", "MK8DX certificate renewal" and "MK8DX start"
+  now end in eight characters derived from the installation's state folder (Windows tasks, systemd user units,
+  LaunchAgents). A second A2 installation for the same user, such as a test, a move rehearsal or a restore drill,
+  no longer takes over the first one's nightly backup, certificate renewal and start. On update or Finish, an old
+  fixed-name job is removed only when it runs for this installation's folder; a job of another installation stays.
+  The uninstall commands in the A2 guides match both the old and the new names.
+
+## 0.2.13 — 2026-12-17
+
+- Tournament Processor and Live read the track card in all 15 game languages when no game language is chosen
+  (`auto`). The card is first read as before (English and Dutch OCR), but matched against the names of all ten
+  Latin-script languages, so a console in US English, French, German, Spanish, Italian or Portuguese no longer
+  leaves a track unmatched (US `3DS Rock Rock Mountain` is the UK `3DS Alpine Pass`). Only when that read names no
+  track are the Cyrillic, Japanese, Korean and Chinese readers tried, each against its own language's names; a
+  card in English or Dutch costs no extra OCR. No track name means two different tracks in any two languages.
+- The Tournament Processor takes the console language of a recording from its race counters (`1st Race`,
+  `Race 1`, `Laatste race` and the counters of the other languages), not from track names. With `auto` and a clear
+  counter language, the card is read once against that language's names only, so a similar name of another
+  language (German `GBA Schneeland` beside `GBA Cheese Land`) cannot take its place. A chosen game language reads
+  once, in that language's script, against its names in both regions (English, French and Spanish have a UK/EU and
+  a US variant) plus UK English and Dutch as a safety net. A card that names no track keeps the raw read, and the
+  organiser fills in the track. On the 32 own test recordings: 683 of 684 races get the right track, none a wrong
+  one (the other has no track card and stays `UNKNOWN`).
+- Tournament Live also takes each console's language from its race counters, with LiveTrial's rule: two counters
+  in one language decide it, a counter in another language before that restarts the count, and three counters in a
+  row in another language open it again (the Switch's language was changed). Track cards read after the decision
+  use that language's names only; the Processor applies the same rule to a recording's counters in race order. A
+  language the organiser chose per console is used as chosen.
+- A race whose track the Tournament Processor does not recognise no longer stops the canonical export of the
+  whole recording. The workbook shows `UNKNOWN` for that race, the run names it, and the other races are exported
+  as usual (as Tournament Live already did). The confirmed import (`mk8dx-tournament-processor`) still refuses a
+  race without a track.
+
 - The READMEs in all 15 languages now state that Tournament Live's automatic result recognition requires
   at least six visible player rows and processes races with 6–12 players. Recording video with fewer
   players remains possible; those results need manual entry.

@@ -5,7 +5,7 @@ import cv2
 import json
 import numpy as np
 import pandas as pd
-from typing import List, Dict, Tuple
+from typing import List, Dict, Optional, Tuple
 import logging
 import time
 import openpyxl
@@ -42,11 +42,13 @@ from .extract_common import (
     find_anchor_frame_path,
     find_score_bundle_race_context_paths,
     find_score_bundle_anchor_path,
+    is_exported_image_file,
     iter_video_race_dirs,
     race_class_selected,
+    video_frames_dir,
 )
 from .console_logging import LOGGER
-from .. import ocr_readers, track_names
+from .. import counter_language, ocr_readers, track_names
 from ..spreadsheet_text import csv_literal_frame
 from .ocr_export import build_completion_payload, build_player_count_summary_lines
 from .ocr_name_matching import (
@@ -1016,8 +1018,9 @@ def get_race_points(position: int, num_players: int) -> int:
 
 
 def extract_text_with_confidence(image_source, coordinates: Dict[str, List[Tuple[Tuple[int, int], Tuple[int, int]]]],
-                                 lang: str, config: str) -> Tuple[Dict[str, List[str]], List[int]]:
-    """Extract text and confidence scores from image ROIs using EasyOCR."""
+                                 lang: str, config: str,
+                                 languages: Optional[Tuple[str, ...]] = None) -> Tuple[Dict[str, List[str]], List[int]]:
+    """Extract text and confidence scores from image ROIs using EasyOCR (`languages`, else the track languages)."""
     extracted_text = {}
     confidence_scores = []
     if isinstance(image_source, str):
@@ -1036,7 +1039,7 @@ def extract_text_with_confidence(image_source, coordinates: Dict[str, List[Tuple
             roi = image[y1:y2, x1:x2]
             combined_text, average_confidence = _run_easyocr_single_roi(
                 roi,
-                _track_ocr_languages(),
+                list(languages) if languages else _track_ocr_languages(),
                 profile_label=f"{region_type}_roi",
             )
 
@@ -1698,19 +1701,68 @@ def extract_player_names_batched(
 
 tracks_list = load_track_tuples()
 
-def match_track_name(track_name: str, track_list: List[Tuple[int, str, str, int, str]]) -> str:
+def match_track_name(track_name: str, track_list: List[Tuple[int, str, str, int, str]],
+                     locales: Optional[Tuple[str, ...]] = None) -> str:
     """The English (UK) name of the track an OCR read names, by the central title matcher
     (packages/icon-matcher name_match.match_title, the same rule as LiveTrial; CENTRAL_RECOGNITION
-    section 8.6) over the English and Dutch names. A read it does not accept - or no central
-    matcher - returns the read itself, so the track stays unmatched for the Director instead of
-    becoming the nearest wrong track."""
+    section 8.6) over the names of the game locale (all 15 for auto, track_names.name_locales), or of
+    `locales`. A read it does not accept - or no central matcher - returns the read itself, so the
+    track stays unmatched for the Director instead of becoming the nearest wrong track."""
     try:
         import mk8dx_icon_matcher.name_match as name_match
     except ImportError:
         return track_name
-    vocab = track_names.vocabulary(track_list, track_names.game_locale())
+    vocab = track_names.vocabulary(track_list, track_names.game_locale(), locales)
     found = name_match.match_title(track_name, vocab)
     return found.key.split("#", 1)[0] if found.key else track_name
+
+
+_LAST_CONSOLE_LANGUAGE: dict[str, Optional[str]] = {}
+
+
+def recording_console_language(race_class: str) -> Optional[str]:
+    """The console language of a recording from its race counters saved so far (counter_language), or None.
+    Only asked when no game locale is chosen: a chosen locale always wins."""
+    if os.environ.get("MK8_TRACK_EASYOCR_LANGS", "").strip() or track_names.game_locale() != track_names.game_messages.AUTO:
+        return None
+    try:
+        frames = [path for path in sorted(video_frames_dir(race_class).glob("Race_*/1RaceNumber*"))
+                  if is_exported_image_file(path)]
+        language = counter_language.recording_language(frames)
+        if _LAST_CONSOLE_LANGUAGE.get(race_class, "-") != language:
+            _LAST_CONSOLE_LANGUAGE[race_class] = language
+            LOGGER.log("[OCR - Track]", f"{race_class}: console language {language or 'not determined'} "
+                       f"from {len(frames)} race counter(s)", color_name="cyan")
+        return language
+    except Exception as exc:  # the counter is a hint: without it the card is read in every language
+        LOGGER.log("[OCR - Track]", f"race counter language not determined for {race_class}: {exc}", color_name="yellow")
+        return None
+
+
+def read_track_card(track_name_img, track_list: List[Tuple[int, str, str, int, str]],
+                    console_language: Optional[str] = None) -> Tuple[str, str]:
+    """(raw read, UK track name or the raw read) of a track card. An explicit MK8_TRACK_EASYOCR_LANGS reads once;
+    a chosen game locale reads once in its script; else the console language of the race counters reads once in its
+    script (track_names.read_attempts_for_console); else each auto read in turn (Latin first, then the other
+    scripts), until one names a track. Without a match the first read is kept, as the text the Director sees."""
+    coordinates = {"TrackName": [((319, 633), (925, 685))]}
+    if os.environ.get("MK8_TRACK_EASYOCR_LANGS", "").strip():
+        attempts = ((tuple(TRACK_EASYOCR_LANGS), None),)
+    else:
+        attempts = track_names.track_card_attempts(track_names.game_locale(), console_language)
+    english_names = {track[1] for track in track_list}
+    first = None
+    for languages, locales in attempts:
+        data, _ = extract_text_with_confidence(track_name_img, coordinates, 'eng', '--psm 7', languages=languages)
+        raw = " ".join(data['TrackName']).strip()
+        if first is None:
+            first = raw
+        if not raw:
+            continue
+        matched = match_track_name(raw, track_list, locales)
+        if matched in english_names:
+            return raw, matched
+    return first or "", first or ""
 
 
 def get_cup_name(track_name: str, track_list: List[Tuple[int, str, str, int, str]]) -> str:
@@ -2534,11 +2586,8 @@ def process_race_group(grouped_item, text_detected_folder, metadata_index, input
     track_name_text = "UNKNOWN"
     if track_name_image:
         track_name_img = cv2.imread(track_name_image)
-        coordinates = {"TrackName": [((319, 633), (925, 685))]}
-        track_name_data, _ = extract_text_with_confidence(track_name_img, coordinates, 'eng', '--psm 7')
-
-        raw_track_name_text = " ".join(track_name_data['TrackName']).strip()
-        track_name_text = match_track_name(raw_track_name_text, tracks_list)
+        console_language = recording_console_language(race_class)
+        _, track_name_text = read_track_card(track_name_img, tracks_list, console_language)
 
     race_metadata = find_metadata_entry(metadata_index, race_class, race_id_number, "RaceScore")
     total_metadata = find_metadata_entry(metadata_index, race_class, race_id_number, "TotalScore") if total_score_image else None

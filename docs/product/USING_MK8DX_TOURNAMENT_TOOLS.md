@@ -177,6 +177,18 @@ Back up session/output folders before replacing the package. No original MK8DX
 source or private asset folder is needed. Publication and third-party rights
 remain covered by [Third-party materials](../THIRD_PARTY_MATERIALS.md).
 
+### Track names and the console language
+
+The track card shows the track name in the console's language. With the console language on **auto** (the
+default) both tools find it from the race counter at the start of every race ("1st Race", "Race 1", "Rennen 1",
+...): after two counters in one language, track names are read in that language only; three counters in a row in
+another language switch it (the Switch's language was changed). Tournament Live logs
+`console language <code> from the race counters`; the Processor logs it per recording. Before the decision every
+language is read. A language chosen per console in Tournament Live (or `MK8DX_TOURNAMENT_GAME_LOCALE` for recorded
+video) is used as chosen. A track that is not recognised stays `UNKNOWN` in the Excel and CSV files and is left out
+of the result file; the other races are exported as usual, so fill in the track in the workbook before importing
+that race. Details: [track names and the console language](../../packages/tournament-extraction/README.md#track-names-and-the-console-language).
+
 ### Player names in every script
 
 Tournament Live and the Processor/Analysis read player names with a Latin EasyOCR reader

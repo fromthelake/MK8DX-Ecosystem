@@ -10,6 +10,13 @@ application. The recognition shared with Tournament Processor lives in `packages
 Windows package is built with `tooling/tournament/build_windows_package.py`; see
 [Client builds](../../docs/CLIENT_BUILDS.md).
 
+Each feed's console language is either chosen per feed in the window or found from the race counters
+(`counter_language.StreamLanguage` on every saved `1RaceNumber` frame: two counters in one language decide it,
+three in a row of another re-open it; the log line is `[Live] <feed>: console language <code> from the race
+counters`). Track cards read after the decision use that language's names only; before it, every language. A
+race without a recognised track stays `UNKNOWN` in the workbook and is left out of the canonical file. See
+[track names and the console language](../../packages/tournament-extraction/README.md#track-names-and-the-console-language).
+
 ## Recording-first capture
 
 MKV recording is optional and off by default. Start while it is off is always

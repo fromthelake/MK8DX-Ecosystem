@@ -256,6 +256,13 @@ de la confirmer. Une limite connue : Tournament Live peut exporter un résultat 
 mal lu, et la vérification sur le site ne permet pas de modifier le nom ou le total observé (voir
 [Tournament Live sur un ordinateur portable local](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
+Sans langue choisie, les outils détectent eux-mêmes la langue de chaque console grâce au compteur de course affiché
+au début de chaque course (« 1st Race », « Race 1 », « Rennen 1 »...) : dès que deux compteurs montrent la même
+langue, les noms de circuits ne sont plus lus que dans cette langue. Dans Tournament Live, vous pouvez toujours
+choisir la langue par console ; une langue choisie est utilisée telle quelle. Un circuit non reconnu reste `UNKNOWN`
+dans le classeur et les autres courses sont exportées normalement ; le fichier de résultats omet cette course,
+renseignez donc son circuit dans le classeur avant de l'importer.
+
 Les outils lisent le jeu dans ses 15 langues de console. Tournament Live a réussi un test d'acceptation physique à 1×
 avec le paquet v0.2.2 : trois PC sources ont lu des vidéos de qualification enregistrées dans leurs propres cartes
 d'acquisition ([issue #137](https://github.com/fromthelake/MK8DX-Ecosystem/issues/137)). Une relecture vidéo sans carte

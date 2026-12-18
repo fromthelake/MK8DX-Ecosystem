@@ -6,6 +6,12 @@ on `TournamentProcessor.cmd`; a session folder appears next to the video. The or
 imports it into the website's Tournament workflow, or sends it through the optional Tournament Manager
 connection.
 
+A race whose track is not recognised keeps `UNKNOWN` in the Excel and CSV files; the analysis names it in the log
+(`Track not recognised (UNKNOWN in the workbook; fill it in there): <video> race N`) and leaves only that race out
+of the JSON, so the other races of the recording are exported. The confirmed-CSV command (`mk8dx-tournament-processor`)
+still refuses a race without a track. Track names are read in the console language that the race counters show; see
+[track names and the console language](../../packages/tournament-extraction/README.md#track-names-and-the-console-language).
+
 The recognition shared with Tournament Live lives in `packages/tournament-extraction/`. The Windows package is
 built with `tooling/tournament/build_windows_package.py`; see [Client builds](../../docs/CLIENT_BUILDS.md).
 

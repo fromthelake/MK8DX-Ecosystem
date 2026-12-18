@@ -37,20 +37,23 @@ class AutoBackupTest(unittest.TestCase):
             with patch.object(auto_backup.sys, "platform", "win32"), \
                     patch.object(auto_backup, "_windowless_python", return_value="pyw.exe"), \
                     patch.object(auto_backup.subprocess, "run",
-                                 side_effect=lambda args, **k: calls.append(args) or types.SimpleNamespace(returncode=0)):
+                                 side_effect=lambda args, **k: calls.append(args)
+                                 or types.SimpleNamespace(returncode=0, stdout="absent\n")):
                 result = call(Path(temporary))
-            return result, calls
+                name = auto_backup.installation_id(Path(temporary))
+            return result, calls, name
 
     def test_tasks_run_for_the_current_user_and_catch_up(self):
         for call, name, needle in (
                 (lambda s: auto_backup.register_ca_renewal(s, "py.exe"), "MK8DX certificate renewal", " ca "),
                 (lambda s: auto_backup.register_daily_task(s, "py.exe"), "MK8DX backup", " backup ")):
-            result, calls = self._registered(call)
+            result, calls, ident = self._registered(call)
             self.assertTrue(result)
-            self.assertEqual(len(calls), 1)
+            self.assertEqual(len(calls), 2)  # register this installation's task, then look for an old fixed-name one
             script = calls[0][-1]
             self.assertEqual(calls[0][:4], ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"])
-            self.assertIn(f"-TaskName '{name}'", script)
+            self.assertIn(f"-TaskName '{name} {ident}'", script)
+            self.assertIn(f"Get-ScheduledTask -TaskName '{name}'", calls[1][-1])
             self.assertIn(needle, script)
             self.assertIn("pyw.exe", script)
             self.assertIn("windows_startup.py", script)
@@ -62,23 +65,28 @@ class AutoBackupTest(unittest.TestCase):
 
     def test_unticking_removes_the_nightly_task_on_every_platform(self):
         # Windows: the "MK8DX backup" task goes; a missing task is "absent", a refusal "failed".
+        state = Path("C:/MK8DX/LAN")
+        ident = auto_backup.installation_id(state)
         for stdout, code, expected in (("removed\n", 0, "removed"), ("absent\n", 0, "absent"), ("", 1, "failed")):
             calls = []
+            answers = iter([types.SimpleNamespace(returncode=0, stdout="absent\n"),
+                            types.SimpleNamespace(returncode=code, stdout=stdout)])
             with patch.object(auto_backup.sys, "platform", "win32"), \
                     patch.object(auto_backup.subprocess, "run", side_effect=lambda args, **k: calls.append(args)
-                                 or types.SimpleNamespace(returncode=code, stdout=stdout)):
-                self.assertEqual(auto_backup.remove_daily_task(), expected)
-            script = calls[0][-1]
-            self.assertIn("Unregister-ScheduledTask -TaskName 'MK8DX backup' -Confirm:$false", script)
+                                 or next(answers)):
+                self.assertEqual(auto_backup.remove_daily_task(state), expected)
+            script = calls[1][-1]
+            self.assertIn(f"Unregister-ScheduledTask -TaskName 'MK8DX backup {ident}' -Confirm:$false", script)
             self.assertNotIn("certificate renewal", script)
         # Linux and macOS: the systemd user timer / LaunchAgent of that same job.
         for platform in ("linux", "darwin"):
             with patch.object(auto_backup.sys, "platform", platform), \
+                    patch("tooling.host_platform.scheduled_text", return_value=None), \
                     patch("tooling.host_platform.unschedule", return_value="removed") as unschedule:
                 with tempfile.TemporaryDirectory() as temporary:
                     with patch.object(auto_backup, "default_backup_root", return_value=Path(temporary)):
-                        self.assertEqual(auto_backup.disable(), {"task": "removed", "folder": temporary})
-            unschedule.assert_called_once_with("MK8DX backup")
+                        self.assertEqual(auto_backup.disable(state), {"task": "removed", "folder": temporary})
+            unschedule.assert_called_once_with(f"MK8DX backup {ident}")
 
     def test_task_time_is_validated(self):
         with self.assertRaises(ValueError):
@@ -137,10 +145,11 @@ class DockerAutostartTest(unittest.TestCase):
             with patch.object(auto_backup.sys, "platform", "win32"), \
                     patch.object(auto_backup, "_windowless_python", return_value="pythonw.exe"), \
                     patch.object(auto_backup.subprocess, "run",
-                                 side_effect=lambda args, **k: calls.append(args) or types.SimpleNamespace(returncode=0)):
+                                 side_effect=lambda args, **k: calls.append(args)
+                                 or types.SimpleNamespace(returncode=0, stdout="absent\n")):
                 self.assertEqual(auto_backup.ensure_docker_autostart(Path(temporary), "python.exe"), "enabled")
             script = calls[0][-1]
-            self.assertIn("-TaskName 'MK8DX start'", script)
+            self.assertIn(f"-TaskName 'MK8DX start {auto_backup.installation_id(Path(temporary))}'", script)
             self.assertIn("-AtLogOn -User $who", script)
             self.assertIn("$t.Delay='PT2M'", script)
             self.assertIn("-MultipleInstances IgnoreNew", script)
@@ -158,6 +167,45 @@ class DockerAutostartTest(unittest.TestCase):
         calls = []
         with patch.object(auto_backup.sys, "platform", "win32"), \
                 patch.object(auto_backup.subprocess, "run",
-                             side_effect=lambda args, **k: calls.append(args) or types.SimpleNamespace(returncode=0)):
-            self.assertEqual(auto_backup.disable_docker_autostart(), "off")
-        self.assertIn("Unregister-ScheduledTask -TaskName 'MK8DX start'", calls[0][-1])
+                             side_effect=lambda args, **k: calls.append(args)
+                             or types.SimpleNamespace(returncode=0, stdout="removed\n")):
+            self.assertEqual(auto_backup.disable_docker_autostart(Path("C:/MK8DX/LAN")), "off")
+        ident = auto_backup.installation_id(Path("C:/MK8DX/LAN"))
+        self.assertIn(f"Unregister-ScheduledTask -TaskName 'MK8DX start {ident}'", calls[0][-1])
+        self.assertIn("Get-ScheduledTask -TaskName 'MK8DX start'", calls[1][-1])  # old fixed name, this state only
+
+
+class TaskNamePerInstallationTest(unittest.TestCase):
+    """R7: two A2 installations for one Windows user must not take over each other's scheduled jobs."""
+
+    def test_two_state_folders_get_two_names_and_one_folder_keeps_its_name(self):
+        first, second = Path("C:/Users/a/AppData/Local/MK8DX/LAN"), Path("C:/Users/a/AppData/Local/MK8DX/LAN-test")
+        self.assertNotEqual(auto_backup.task_name("MK8DX backup", first), auto_backup.task_name("MK8DX backup", second))
+        self.assertEqual(auto_backup.task_name("MK8DX backup", first), auto_backup.task_name("MK8DX backup", Path(str(first))))
+        self.assertRegex(auto_backup.task_name("MK8DX start", first), r"^MK8DX start [0-9a-f]{8}$")
+
+    def test_old_fixed_name_task_goes_only_when_it_runs_for_this_state(self):
+        state = Path("C:/MK8DX/LAN")
+        for stdout, expected in (("removed\n", "removed"), ("other\n", "other"), ("absent\n", "absent")):
+            calls = []
+            with patch.object(auto_backup.sys, "platform", "win32"), \
+                    patch.object(auto_backup.subprocess, "run", side_effect=lambda args, **k: calls.append(args)
+                                 or types.SimpleNamespace(returncode=0, stdout=stdout)):
+                self.assertEqual(auto_backup._remove_legacy_task("MK8DX backup", state), expected)
+            script = calls[0][-1]
+            self.assertIn(f'--state-dir "{state}"', script)
+            self.assertLess(script.index("'other'"), script.index("Unregister-ScheduledTask"))
+
+    def test_old_job_of_another_installation_stays_on_linux_and_macos(self):
+        state = Path("/home/a/.local/share/mk8dx/lan")
+        for platform in ("linux", "darwin"):
+            with patch.object(auto_backup.sys, "platform", platform), \
+                    patch("tooling.host_platform.scheduled_text", return_value="ExecStart=run --state-dir /other"), \
+                    patch("tooling.host_platform.unschedule") as unschedule:
+                self.assertEqual(auto_backup._remove_legacy_task("MK8DX backup", state), "other")
+            unschedule.assert_not_called()
+            with patch.object(auto_backup.sys, "platform", platform), \
+                    patch("tooling.host_platform.scheduled_text", return_value=f"ExecStart=run --state-dir {state}"), \
+                    patch("tooling.host_platform.unschedule", return_value="removed") as unschedule:
+                self.assertEqual(auto_backup._remove_legacy_task("MK8DX backup", state), "removed")
+            unschedule.assert_called_once_with("MK8DX backup")
