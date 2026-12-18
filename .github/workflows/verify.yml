@@ -162,6 +162,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.12.0
+      - name: Gradle cache (shared by Verify on main and Release on tags)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/timetrials-android/**/*.gradle*', 'apps/timetrials-android/**/gradle-wrapper.properties', 'apps/timetrials-android/gradle/*.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Unit tests, central reader Java parity and debug APK (runner JDK 21 and Android SDK)
         working-directory: apps/timetrials-android
         run: |
