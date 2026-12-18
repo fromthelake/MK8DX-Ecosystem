@@ -9,6 +9,8 @@ permissions:
 concurrency:
   group: verify-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+env:
+  GRADLE_RETRY: -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=2000
 jobs:
   source:
     runs-on: ubuntu-24.04
@@ -162,6 +164,24 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.12.0
+      - name: Gradle cache (shared by Verify on main and Release on tags)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/timetrials-android/**/*.gradle*', 'apps/timetrials-android/**/gradle-wrapper.properties', 'apps/timetrials-android/gradle/*.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Resolve Gradle plugins and wrapper (retried; Maven Central and the plugin portal fail transiently)
+        working-directory: apps/timetrials-android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          for attempt in 1 2 3; do
+            bash ./gradlew --no-daemon $GRADLE_RETRY help && exit 0
+            echo "::warning::Gradle resolution attempt $attempt failed; retrying in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Unit tests, central reader Java parity and debug APK (runner JDK 21 and Android SDK)
         working-directory: apps/timetrials-android
         run: |
@@ -169,7 +189,7 @@ jobs:
           # The public recognition pack for the Java parity replays (IconScore, Refinement, FrameGeometry, LapGrid).
           node ../../tooling/assets/materialize_collection.mjs recognition-pack "$RUNNER_TEMP/recognition-pack"
           export MK8DX_RECOGNITION_PACK="$RUNNER_TEMP/recognition-pack"
-          bash ./gradlew --no-daemon :app:testDebugUnitTest :scan-runtime:testDebugUnitTest :app:assembleDebug
+          bash ./gradlew --no-daemon $GRADLE_RETRY :app:testDebugUnitTest :scan-runtime:testDebugUnitTest :app:assembleDebug
       - name: Design tokens
         run: node packages/design-tokens/generate.mjs --check
   windows-clients:
