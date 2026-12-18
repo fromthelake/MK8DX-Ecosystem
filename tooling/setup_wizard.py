@@ -374,6 +374,9 @@ class Wizard:
                 job.phase = "install"
                 # The database came from the backup: start it, never the fresh-database setup.
                 self.run_cli("start", "--qa-offline-candidate")
+                # Like a new installation: remember the package revision, or the next update is not offered and the
+                # relocation helper refuses the installation (restore drill, 18-12-2026).
+                install.record_package(self.state)
                 job.phase = "verify"
                 job.log("Website and setup page are reachable")
                 job.phase = "done"

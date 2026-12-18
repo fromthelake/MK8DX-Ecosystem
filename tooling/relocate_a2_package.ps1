@@ -6,13 +6,40 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Find-InstallationTask([string]$Base, [string]$State) {
+  # Since 0.2.14 a task name ends in the installation id ("MK8DX backup 3f2a9c1e"); before, the name was fixed.
+  # Either way the task of this installation is the one whose action names this state folder.
+  $needle = '--state-dir "' + $State + '"'
+  $pattern = '^' + [regex]::Escape($Base) + '( [0-9a-f]{8})?$'
+  $found = @(Get-ScheduledTask -TaskName ($Base + '*') -ErrorAction SilentlyContinue | Where-Object {
+      $_.TaskName -match $pattern -and $_.Actions.Count -ge 1 -and $_.Actions[0].Arguments -and
+      $_.Actions[0].Arguments.Contains($needle) })
+  if ($found.Count -ne 1) {
+    throw "Expected one '$Base' task for this installation, found $($found.Count)."
+  }
+  return $found[0]
+}
+
 function Confirm-References([string]$Root, [string]$State) {
-  $backup = Get-ScheduledTask -TaskName 'MK8DX backup' -ErrorAction Stop
-  $renewal = Get-ScheduledTask -TaskName 'MK8DX certificate renewal' -ErrorAction Stop
-  $expectedBackup = '"' + (Join-Path $Root 'tooling\auto_backup.py') + '" run --state-dir "' + $State + '"'
-  $expectedRenewal = '"' + (Join-Path $Root 'tooling\install.py') + '" maintain-ca --state-dir "' + $State + '"'
-  if ($backup.Actions.Count -ne 1 -or $backup.Actions[0].Arguments -ne $expectedBackup -or
-      $renewal.Actions.Count -ne 1 -or $renewal.Actions[0].Arguments -ne $expectedRenewal) {
+  $backup = Find-InstallationTask 'MK8DX backup' $State
+  $renewal = Find-InstallationTask 'MK8DX certificate renewal' $State
+  if ($backup.Actions.Count -ne 1 -or $renewal.Actions.Count -ne 1) {
+    throw 'The scheduled maintenance tasks do not point to this package folder.'
+  }
+  # Since 0.2.12 both tasks run pythonw.exe through windows_startup.py and name the console python themselves.
+  $launcher = [regex]::Match($backup.Actions[0].Arguments, ' --python "([^"]+)"$')
+  if ($launcher.Success) {
+    $python = $launcher.Groups[1].Value
+    $startup = '"' + (Join-Path $Root 'tooling\windows_startup.py') + '" '
+    $tail = ' --state-dir "' + $State + '" --python "' + $python + '"'
+    $expectedBackup = $startup + 'backup' + $tail
+    $expectedRenewal = $startup + 'ca' + $tail
+  } else {
+    $python = $backup.Actions[0].Execute
+    $expectedBackup = '"' + (Join-Path $Root 'tooling\auto_backup.py') + '" run --state-dir "' + $State + '"'
+    $expectedRenewal = '"' + (Join-Path $Root 'tooling\install.py') + '" maintain-ca --state-dir "' + $State + '"'
+  }
+  if ($backup.Actions[0].Arguments -ne $expectedBackup -or $renewal.Actions[0].Arguments -ne $expectedRenewal) {
     throw 'The scheduled maintenance tasks do not point to this package folder.'
   }
   $shortcutPath = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MK8DX beheer.lnk'
@@ -24,7 +51,7 @@ function Confirm-References([string]$Root, [string]$State) {
       $shortcut.WorkingDirectory -ne $Root) {
     throw 'The MK8DX beheer shortcut does not point to this package folder.'
   }
-  return $backup.Actions[0].Execute
+  return $python
 }
 
 function Confirm-Package([string]$Root, [string]$Revision) {
@@ -55,8 +82,9 @@ function Reset-References([string]$Root, [string]$State, [string]$Python) {
   try {
     Push-Location -LiteralPath $Root
     try {
-      & $Python -c "from pathlib import Path; from tooling.setup_wizard import Wizard; import os; r=Wizard(Path(os.environ['MK8DX_RELOCATE_STATE']), True).finish(shortcut=True); assert r['task'] and r['certificateRenewal'] and r['shortcut'] and r['autostart']=='enabled', 'Maintenance registration incomplete'"
-      if ($LASTEXITCODE -ne 0) { throw 'The A2 installer could not re-register maintenance.' }
+      & $Python -c "from pathlib import Path; from tooling.setup_wizard import Wizard; import os; r=Wizard(Path(os.environ['MK8DX_RELOCATE_STATE']), True).finish(shortcut=True); assert r['task'] and r['certificateRenewal'] and r['shortcut'] and r['autostart']=='enabled', 'Maintenance registration incomplete'; from tooling import install; install.run_compose(Path(os.environ['MK8DX_RELOCATE_STATE']), 'up', '-d', '--wait', '--no-build', '--force-recreate', 'web')"
+      # The web container mounts its Caddyfile and the guide from the package folder, so it is recreated from the new path.
+      if ($LASTEXITCODE -ne 0) { throw 'The A2 installer could not re-register maintenance or restart the website.' }
     } finally {
       Pop-Location
     }
