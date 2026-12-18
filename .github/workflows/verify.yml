@@ -156,6 +156,11 @@ jobs:
         run: |
           npx --prefix apps/timetrials-scanner-web playwright install --with-deps chromium
           node tooling/test-set/score_test_set.mjs
+      - name: Scanner Web behaviour specs that need no corpus (lap grid, sparse ROI)
+        working-directory: apps/timetrials-scanner-web
+        run: |
+          npm run build
+          npx playwright test tests/lap-grid.spec.ts tests/sparse-roi.spec.ts --reporter=line
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
