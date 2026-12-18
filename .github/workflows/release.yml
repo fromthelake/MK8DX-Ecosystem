@@ -14,6 +14,7 @@ env:
   # workflow_dispatch runs on a branch (whose name may contain '/'); use a
   # harmless version string for package paths. Tagged runs keep the exact tag.
   PACKAGE_VERSION: ${{ github.event_name == 'workflow_dispatch' && 'v0.1.0-rc.0' || github.ref_name }}
+  GRADLE_RETRY: -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=2000
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -51,11 +52,21 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/timetrials-android/**/*.gradle*', 'apps/timetrials-android/**/gradle-wrapper.properties', 'apps/timetrials-android/gradle/*.toml') }}
           restore-keys: gradle-${{ runner.os }}-
+      - name: Resolve Gradle plugins and wrapper (retried; Maven Central and the plugin portal fail transiently)
+        working-directory: apps/timetrials-android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          for attempt in 1 2 3; do
+            bash ./gradlew --no-daemon $GRADLE_RETRY help && exit 0
+            echo "::warning::Gradle resolution attempt $attempt failed; retrying in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Debug APK
         working-directory: apps/timetrials-android
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
-          bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+          bash ./gradlew --no-daemon $GRADLE_RETRY :app:testDebugUnitTest :app:assembleDebug
           mkdir -p "$RUNNER_TEMP/out"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/mk8dx-android-debug-${PACKAGE_VERSION}.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
