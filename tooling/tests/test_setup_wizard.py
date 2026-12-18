@@ -163,11 +163,11 @@ class WizardServerTest(unittest.TestCase):
             off = self.wizard.finish(shortcut=False, backups=False)
             self.assertEqual((off["backupTask"], off["certificateRenewal"]), ("removed", True))
             enable.assert_not_called()
-            disable.assert_called_once_with()
+            disable.assert_called_once_with(self.wizard.state)
             on = self.wizard.finish(shortcut=False, backups=True)
             self.assertNotIn("backupTask", on)
             enable.assert_called_once()
-            disable.assert_called_once_with()
+            disable.assert_called_once_with(self.wizard.state)
 
     def test_finish_with_a_new_recovery_code_shows_it_once_and_only_replaces_an_existing_one(self):
         from tooling import auto_backup

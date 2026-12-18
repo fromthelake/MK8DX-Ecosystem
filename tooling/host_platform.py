@@ -249,6 +249,18 @@ def schedule(name: str, argv: list[str], *, daily: str | None = None, at_login: 
     return False
 
 
+def scheduled_text(name: str, *, platform: str | None = None) -> str | None:
+    """The definition `schedule` wrote for `name` (systemd service or LaunchAgent), or None."""
+    platform = platform or sys.platform
+    if platform.startswith("linux"):
+        target = _home() / ".config" / "systemd" / "user" / f"{_unit_name(name)}.service"
+    elif platform == "darwin":
+        target = _home() / "Library" / "LaunchAgents" / f"nl.mariokart8.{_unit_name(name)}.plist"
+    else:
+        return None
+    return target.read_text(encoding="utf-8", errors="replace") if target.is_file() else None
+
+
 def unschedule(name: str, *, platform: str | None = None) -> str:
     """Remove the per-user job `schedule` made: "removed", "absent" (nothing to remove) or "failed"."""
     platform = platform or sys.platform
