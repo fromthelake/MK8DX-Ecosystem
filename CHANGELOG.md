@@ -11,6 +11,13 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   no longer takes over the first one's nightly backup, certificate renewal and start. On update or Finish, an old
   fixed-name job is removed only when it runs for this installation's folder; a job of another installation stays.
   The uninstall commands in the A2 guides match both the old and the new names.
+- The A2 relocation helper accepts installations from 0.2.12 on, whose scheduled tasks start through
+  `windows_startup.py`, finds the tasks by the installation's state folder (old fixed names and the new names with
+  the installation id), and recreates the website container from the new package folder after a move. Tried on a
+  v0.2.13 test installation: moved to another folder and back, tasks, website container and `/health/ready` followed.
+- An A2 installation restored with the setup wizard records its package revision, as a new installation does.
+  Before, the restored installation had no `package.json`: the next update with the same images was not offered and
+  the relocation helper refused it (found in a restore drill, 18-12-2026).
 
 ## 0.2.13 — 2026-12-17
 
@@ -41,8 +48,6 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 - The READMEs in all 15 languages now state that Tournament Live's automatic result recognition requires
   at least six visible player rows and processes races with 6–12 players. Recording video with fewer
   players remains possible; those results need manual entry.
-- The A2 relocation helper accepts installations from 0.2.12 on, whose scheduled tasks start through
-  `windows_startup.py`, and recreates the website container from the new package folder after a move.
 
 ## 0.2.12 — 2026-11-17
 

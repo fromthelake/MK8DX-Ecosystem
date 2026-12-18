@@ -6,9 +6,23 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Find-InstallationTask([string]$Base, [string]$State) {
+  # Since 0.2.14 a task name ends in the installation id ("MK8DX backup 3f2a9c1e"); before, the name was fixed.
+  # Either way the task of this installation is the one whose action names this state folder.
+  $needle = '--state-dir "' + $State + '"'
+  $pattern = '^' + [regex]::Escape($Base) + '( [0-9a-f]{8})?$'
+  $found = @(Get-ScheduledTask -TaskName ($Base + '*') -ErrorAction SilentlyContinue | Where-Object {
+      $_.TaskName -match $pattern -and $_.Actions.Count -ge 1 -and $_.Actions[0].Arguments -and
+      $_.Actions[0].Arguments.Contains($needle) })
+  if ($found.Count -ne 1) {
+    throw "Expected one '$Base' task for this installation, found $($found.Count)."
+  }
+  return $found[0]
+}
+
 function Confirm-References([string]$Root, [string]$State) {
-  $backup = Get-ScheduledTask -TaskName 'MK8DX backup' -ErrorAction Stop
-  $renewal = Get-ScheduledTask -TaskName 'MK8DX certificate renewal' -ErrorAction Stop
+  $backup = Find-InstallationTask 'MK8DX backup' $State
+  $renewal = Find-InstallationTask 'MK8DX certificate renewal' $State
   if ($backup.Actions.Count -ne 1 -or $renewal.Actions.Count -ne 1) {
     throw 'The scheduled maintenance tasks do not point to this package folder.'
   }

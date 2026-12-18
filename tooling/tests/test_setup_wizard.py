@@ -109,6 +109,7 @@ class WizardServerTest(unittest.TestCase):
                    or a[1].mkdir()), \
                 patch("tooling.auto_backup.store_recovery_code", side_effect=lambda s, c: calls.append(("code", c))), \
                 patch.object(install, "prepare_offline_network", return_value="private"), \
+                patch.object(install, "record_package", side_effect=lambda s: calls.append(("record", s))), \
                 patch.object(self.wizard, "run_cli", side_effect=lambda *a: calls.append(("cli", *a))):
             self.wizard.start_restore(str(folder), "20261110-030000", "abcd efgh-JKLM-NPQR-STUV", "192.168.0.9")
             for _ in range(100):
@@ -121,6 +122,8 @@ class WizardServerTest(unittest.TestCase):
         self.assertIn(("code", "ABCD-EFGH-JKLM-NPQR-STUV"), calls)
         self.assertIn(("cli", "start", "--qa-offline-candidate"), calls)
         self.assertNotIn(("cli", "setup", "--qa-offline-candidate"), calls)
+        # The restored installation records its package, so a later update is offered and relocation accepts it.
+        self.assertGreater(calls.index(("record", self.wizard.state)), calls.index(("cli", "start", "--qa-offline-candidate")))
 
     def test_wrong_code_sets_the_half_restore_aside(self):
         folder = self._backup_folder()
