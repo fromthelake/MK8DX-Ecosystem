@@ -5,6 +5,18 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- The browser scanner and the Android scan runtime no longer accept three kinds of wrong reading on phone photos of
+  a TV; they now show them as a best match with `?` (left out of the website handoff). Measured on a private set of
+  50 phone photos of one TV: before, 7 photos accepted 15 wrong fields (a Mii read as Metal Mario or white Yoshi,
+  which also gave the kart and glider that character's white colour; an Inkling Girl read as black Birdo with a
+  black glider; NL and US flags read as AR); now none, at the cost of 5 correct fields more under review (an Inkling
+  Girl at 0.825 with its kart and glider, and two karts whose colour came from a wrongly read character). The public
+  test set is unchanged (12/12, 1 decline). The rules live in the central reader's result proposal (Python,
+  TypeScript, Java; see `packages/icon-matcher/README.md`):
+  - a character settled by its icon alone, without a printed name, needs a score of 0.83 instead of 0.80;
+  - a kart or glider colour taken from the character's catalog colour counts only while that character is accepted;
+  - a flag whose contrast-invariant pattern rank puts another flag clearly first needs a colour score of 0.85.
+
 ## 0.2.14 — 2026-12-20
 
 - Tournament Manager's incoming review can correct a misread race. The card of a race that Tournament Live flagged

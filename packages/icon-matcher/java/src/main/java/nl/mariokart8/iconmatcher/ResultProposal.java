@@ -246,7 +246,41 @@ public final class ResultProposal {
                 && "corrected".equals(str(photometric, "status"))
                 && Boolean.TRUE.equals(photometric.opt("blueClipped"));
         if (blueDoubt) acceptedId = null;
+        // A character settled by its icon alone needs a clear score (VISUAL_CHARACTER_MIN).
+        JSONArray chosenEvidenceList = chosen == null ? null : chosen.optJSONArray("evidence");
+        boolean visualOnly = context == null || (chosenEvidenceList != null && chosenEvidenceList.length() == 1
+                && "visual".equals(chosenEvidenceList.optString(0)));
+        boolean weakCharacter = "character".equals(field) && acceptedId != null && vis != null
+                && "result".equals(str(vis, "profile")) && visualOnly
+                && rawTop.get(0).getDouble("score") < VISUAL_CHARACTER_MIN;
+        if (weakCharacter) {
+            acceptedId = null;
+            contextAccepted = null;
+        }
         JSONObject shape = vis == null ? null : obj(vis, "shape_rank_qa");
+        // A flag whose pattern rank disagrees needs a clear colour score (FLAG_PATTERN_DISAGREE_MIN).
+        boolean patternDoubt = false;
+        JSONArray patternTop = shape == null ? null : shape.optJSONArray("top");
+        if ("flag".equals(field) && acceptedId != null && "full_rgb_ncc".equals(str(shape, "mode"))
+                && patternTop != null && patternTop.length() > 0 && same(str(shape, "cropPixelSha256"), visCrop)) {
+            Double pattern = null;
+            for (int i = 0; i < patternTop.length(); i++) {
+                if (acceptedId.equals(patternTop.getJSONObject(i).optString("id"))) {
+                    pattern = patternTop.getJSONObject(i).getDouble("score");
+                    break;
+                }
+            }
+            double colourScore = rawTop.get(0).getDouble("score");
+            for (JSONObject item : rawTop) {
+                if (acceptedId.equals(item.optString("id"))) {
+                    colourScore = item.getDouble("score");
+                    break;
+                }
+            }
+            patternDoubt = (pattern == null || patternTop.getJSONObject(0).getDouble("score") - pattern > FLAG_PATTERN_TIE)
+                    && colourScore < FLAG_PATTERN_DISAGREE_MIN;
+        }
+        if (patternDoubt) acceptedId = null;
         JSONObject luShape = null;
         if (tricolor != null && "country.lu".equals(str(tricolor, "proposalId")) && shape != null
                 && same(str(shape, "cropPixelSha256"), visCrop) && "full_rgb_ncc".equals(str(shape, "mode"))) {
@@ -337,6 +371,8 @@ public final class ResultProposal {
         if (tricolor != null) evidence.put("flag_tricolor_evidence");
         if (nlSettled) evidence.put("flag_nl_distinctive_settled");
         if (blueDoubt) evidence.put("photometric_blue_clipped");
+        if (weakCharacter) evidence.put("weak_visual_character");
+        if (patternDoubt) evidence.put("flag_pattern_disagreement");
         if (luShape != null) evidence.put("flag_lu_pattern");
         if (exposedTop != null) evidence.put("flag_exposure_rank");
         if (colourTop != null) evidence.put("family_colour_rank");
@@ -394,6 +430,20 @@ public final class ResultProposal {
     }
 
     static final boolean BAND_RATIO_GUARD = true;
+    /** A result-card character accepted on its icon alone (no printed name supports it) must clear
+     * the scores an unseen or misread character still reaches: on phone photos of a TV a Mii read as
+     * Metal Mario or white Yoshi, and an Inkling Girl read as black Birdo, scored up to 0.8252 against
+     * the 0.80 closed-set gate. Below this the best match stays a reviewed proposal. */
+    static final double VISUAL_CHARACTER_MIN = 0.83;
+    /** A flag accepted on colour while the contrast-invariant pattern rank (shape_rank_qa, full RGB
+     * NCC) puts another flag clearly first (or leaves it out of its top three) needs a clear colour
+     * score. Flags with the same pattern (NL, LU) stay within FLAG_PATTERN_TIE of each other. Measured:
+     * a washed-out NL and US on phone photos read as AR at 0.825 and 0.805; correct disagreeing reads
+     * (MR, CY on the public test set, the pattern arm off by a small crop shift) scored 0.857 and 0.867. */
+    static final double FLAG_PATTERN_TIE = 0.05;
+    static final double FLAG_PATTERN_DISAGREE_MIN = 0.85;
+    /** Evidence of a kart or glider colour taken from the character's catalog colour (combinePart). */
+    private static final String[] CHARACTER_COLOUR = {"character_part_relation", "character_part_top3_variant"};
 
     /** NL and LU differ only in the tone of their blue band. The measured blue to
      * red ratio settles a proposed NL or LU, or keeps it under review when the
@@ -432,6 +482,22 @@ public final class ResultProposal {
     public static JSONObject compose(JSONObject owner) throws JSONException {
         JSONObject fields = new JSONObject();
         for (String field : FIELDS) fields.put(field, composeField(field, owner == null ? null : obj(owner, field)));
+        // A kart or glider colour taken from the character's catalog colour is settled only while the
+        // card accepts that character; otherwise the colour stays a reviewed proposal.
+        if (fields.getJSONObject("character").isNull("acceptedId")) {
+            for (String field : new String[]{"kart", "glider"}) {
+                JSONObject part = fields.getJSONObject(field);
+                if (part.isNull("acceptedId")) continue;
+                JSONArray evidence = part.getJSONArray("evidence");
+                boolean fromCharacter = false;
+                for (int i = 0; i < evidence.length(); i++) {
+                    for (String item : CHARACTER_COLOUR) fromCharacter |= item.equals(evidence.optString(i));
+                }
+                if (!fromCharacter) continue;
+                evidence.put("character_colour_unaccepted");
+                part.put("status", "proposed").put("acceptedId", JSONObject.NULL).put("reviewRequired", true);
+            }
+        }
         return new JSONObject().put("schema", "mk8dx.web-result-field-proposal.v1").put("fields", fields);
     }
 }

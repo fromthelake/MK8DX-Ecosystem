@@ -105,6 +105,20 @@ export function nameResultChoice(field: ResultFieldProposal,
 
 const NL_LU_GAP = 0.05;
 const BAND_RATIO_GUARD = true;
+/** A result-card character accepted on its icon alone (no printed name supports it) must clear
+ * the scores an unseen or misread character still reaches: on phone photos of a TV a Mii read as
+ * Metal Mario or white Yoshi, and an Inkling Girl read as black Birdo, scored up to 0.8252 against
+ * the 0.80 closed-set gate. Below this the best match stays a reviewed proposal. */
+export const VISUAL_CHARACTER_MIN = 0.83;
+/** A flag accepted on colour while the contrast-invariant pattern rank (shape_rank_qa, full RGB
+ * NCC) puts another flag clearly first (or leaves it out of its top three) needs a clear colour
+ * score. Flags with the same pattern (NL, LU) stay within FLAG_PATTERN_TIE of each other. Measured:
+ * a washed-out NL and US on phone photos read as AR at 0.825 and 0.805; correct disagreeing reads
+ * (MR, CY on the public test set, the pattern arm off by a small crop shift) scored 0.857 and 0.867. */
+export const FLAG_PATTERN_TIE = 0.05;
+export const FLAG_PATTERN_DISAGREE_MIN = 0.85;
+/** Evidence of a kart or glider colour taken from the character's catalog colour (combinePart). */
+const CHARACTER_COLOUR = ['character_part_relation', 'character_part_top3_variant'];
 
 /** NL and LU differ only in the tone of their blue band. The measured blue to
  * red ratio settles a proposed NL or LU, or keeps it under review when the tone
@@ -236,7 +250,27 @@ function composeField(field: ResultField, entry: Entry | undefined): ResultField
     && photometric.status === 'corrected'
     && photometric.blueClipped === true;
   if (blueDoubt) acceptedId = null;
+  // A character settled by its icon alone needs a clear score (VISUAL_CHARACTER_MIN).
+  const chosenEvidence = chosen?.evidence ?? [];
+  const weakCharacter = field === 'character' && acceptedId !== null && visual !== undefined
+    && visual.profile === 'result'
+    && (!context || (chosenEvidence.length === 1 && chosenEvidence[0] === 'visual'))
+    && rawTop[0].score < VISUAL_CHARACTER_MIN;
+  if (weakCharacter) {
+    acceptedId = null;
+    contextAccepted = null;
+  }
   const shape = visual?.shape_rank_qa;
+  // A flag whose pattern rank disagrees needs a clear colour score (FLAG_PATTERN_DISAGREE_MIN).
+  let patternDoubt = false;
+  if (field === 'flag' && acceptedId !== null && shape?.mode === 'full_rgb_ncc' && shape.top?.length
+      && shape.cropPixelSha256 === visual?.cropPixelSha256) {
+    const pattern = shape.top.find((candidate) => candidate.id === acceptedId)?.score;
+    const colourScore = rawTop.find((item) => item.id === acceptedId)?.score ?? rawTop[0].score;
+    patternDoubt = (pattern === undefined || shape.top[0].score - pattern > FLAG_PATTERN_TIE)
+      && colourScore < FLAG_PATTERN_DISAGREE_MIN;
+  }
+  if (patternDoubt) acceptedId = null;
   const luShape = tricolor?.proposalId === 'country.lu'
     && shape?.cropPixelSha256 === visual?.cropPixelSha256
     && shape?.mode === 'full_rgb_ncc'
@@ -298,6 +332,8 @@ function composeField(field: ResultField, entry: Entry | undefined): ResultField
       ...(tricolor ? ['flag_tricolor_evidence'] : []),
       ...(nlSettled ? ['flag_nl_distinctive_settled'] : []),
       ...(blueDoubt ? ['photometric_blue_clipped'] : []),
+      ...(weakCharacter ? ['weak_visual_character'] : []),
+      ...(patternDoubt ? ['flag_pattern_disagreement'] : []),
       ...(luShape ? ['flag_lu_pattern'] : []),
       ...(exposedTop ? ['flag_exposure_rank'] : []),
       ...(colourTop ? ['family_colour_rank'] : [])],
@@ -333,6 +369,17 @@ export function composeResultProposal(owner: ResultProposalOwner): ResultProposa
   const fields = {} as Record<ResultField, ResultFieldProposal>;
   for (const field of ['character', 'kart', 'wheel', 'glider', 'flag'] as const) {
     fields[field] = composeField(field, owner[field]);
+  }
+  // A kart or glider colour taken from the character's catalog colour is settled only while the
+  // card accepts that character; otherwise the colour stays a reviewed proposal.
+  if (fields.character.acceptedId === null) {
+    for (const field of ['kart', 'glider'] as const) {
+      const part = fields[field];
+      if (part.acceptedId !== null && part.evidence.some((item) => CHARACTER_COLOUR.includes(item))) {
+        fields[field] = { ...part, status: 'proposed', acceptedId: null, reviewRequired: true,
+          evidence: [...part.evidence, 'character_colour_unaccepted'] };
+      }
+    }
   }
   return { schema: 'mk8dx.web-result-field-proposal.v1', fields };
 }
