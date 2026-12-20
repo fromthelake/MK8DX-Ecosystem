@@ -29,7 +29,11 @@ node tooling/test-set/score_test_set.mjs
 ```
 
 The scorer feeds every frame through the browser scanner's saved-photo route and compares times and fields with
-the labels; it exits non-zero when a frame no longer matches. CI runs it on every pull request.
+the labels; it exits non-zero when a frame no longer matches. A kart field counts as the product treats it: a
+reading the scanner accepted must equal the label (a wrong ID fails the frame), and a reading it did not accept,
+which the result card shows with `?` and the website handoff leaves out, is a decline. Declines are capped
+(`--max-declines`, default 1 on this set), so a scanner that starts declining more also fails. CI runs it on every
+pull request.
 
 ## Add a frame
 

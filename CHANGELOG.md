@@ -18,6 +18,13 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 - An A2 installation restored with the setup wizard records its package revision, as a new installation does.
   Before, the restored installation had no `package.json`: the next update with the same images was not offered and
   the relocation helper refused it (found in a restore drill, 18-12-2026).
+- Public test set: the labels no longer name a ghost on the three solo-record screens (en, es, ko), where no ghost
+  card is shown, and the ghost kart on `result-ja-won.png` is Biddybuggy (`body.buggybud`), not the black GLA. The
+  old values had been copied from scanner guesses.
+- The public test-set scorer counts a kart reading the way the product treats it: an accepted reading must equal its
+  label or the frame fails; a reading the scanner did not accept (shown with `?` on the result card and left out of
+  the website handoff) counts as a decline, capped at one on the current set (`--max-declines`). The one decline is
+  the ghost kart on `result-ja-won.png`, proposed as black GLA but not accepted.
 
 ## 0.2.13 — 2026-12-17
 
