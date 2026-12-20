@@ -398,3 +398,59 @@ test('a glider colour that follows the character is proposed, not accepted', () 
   assert.equal(plain.selectedId, 'glider.super');
   assert.equal(plain.acceptedId, null);
 });
+
+test('a character accepted on its icon alone needs a clear score, and its catalog colour follows', () => {
+  // Phone photos of a TV: a Mii read as white Yoshi at 0.806; its glider took the white colour
+  // from that character's catalog relation (#99).
+  const mii = read('characters', [top('character_variant.yoshi.021_white', 'character.yoshi', .806),
+    top('character.rosalina', 'character.rosalina', .786)], 'character_variant.yoshi.021_white');
+  const glider = { shared_icon_qa: read('gliders', [
+    top('glider_variant.super_glider.032_rosalina', 'glider.super_glider', .79),
+    top('glider_variant.super_glider.044_yoshi', 'glider.super_glider', .77)]),
+  part_text_qa: { chosen: { id: 'glider_variant.super_glider.042_white', familyId: 'glider.super_glider',
+    status: 'accepted', evidence: ['visual_family', 'text_family', 'character_part_relation'] } } };
+  const visualOnly = { chosen: { id: 'character_variant.yoshi.021_white', familyId: 'character.yoshi',
+    status: 'accepted', evidence: ['visual'] } };
+  let fields = composeResultProposal({ character: { shared_icon_qa: mii, character_text_qa: visualOnly }, glider }).fields;
+  assert.equal(fields.character.acceptedId, null);
+  assert.equal(fields.character.selectedId, 'character_variant.yoshi.021_white');
+  assert.ok(fields.character.evidence.includes('weak_visual_character'));
+  assert.equal(fields.character.top[0].basis, 'visual');
+  assert.equal(fields.glider.acceptedId, null);
+  assert.equal(fields.glider.selectedId, 'glider_variant.super_glider.042_white');
+  assert.ok(fields.glider.evidence.includes('character_colour_unaccepted'));
+  const clear = { ...mii, top: [{ ...mii.top[0], score: .83 }, mii.top[1]] };
+  fields = composeResultProposal({ character: { shared_icon_qa: clear, character_text_qa: visualOnly }, glider }).fields;
+  assert.equal(fields.character.acceptedId, 'character_variant.yoshi.021_white');
+  assert.equal(fields.glider.acceptedId, 'glider_variant.super_glider.042_white');
+  const named = { chosen: { ...visualOnly.chosen, evidence: ['visual_family', 'exact_name'] } };
+  fields = composeResultProposal({ character: { shared_icon_qa: mii, character_text_qa: named } }).fields;
+  assert.equal(fields.character.acceptedId, 'character_variant.yoshi.021_white');
+  const panel = { ...mii, profile: 'ghost_select' };
+  assert.equal(composeResultProposal({ character: { shared_icon_qa: panel } }).fields.character.acceptedId,
+    'character_variant.yoshi.021_white');
+});
+
+test('a flag whose pattern rank disagrees needs a clear colour score', () => {
+  const crop = 'a'.repeat(64);
+  const pattern = (...items) => ({ mode: 'full_rgb_ncc', cropPixelSha256: crop, margin: items[0][1] - items[1][1],
+    top: items.map(([id, score]) => ({ id, score })) });
+  const flags = [top('country.ar', 'country.ar', .805), top('country.cy', 'country.cy', .772),
+    top('country.jp', 'country.jp', .754)];
+  const flag = { ...read('flags', flags, 'country.ar'),
+    shape_rank_qa: pattern(['country.aw', .345], ['country.nz', .284], ['country.ar', .278]) };
+  const decided = (visual) => composeResultProposal({ flag: { shared_icon_qa: visual } }).fields.flag;
+  assert.equal(decided(flag).acceptedId, null);
+  assert.equal(decided(flag).selectedId, 'country.ar');
+  assert.ok(decided(flag).evidence.includes('flag_pattern_disagreement'));
+  assert.equal(decided({ ...flag, shape_rank_qa: pattern(['country.ua', .63], ['country.aw', .52], ['country.az', .46]) })
+    .acceptedId, null);
+  const clear = { ...read('flags', [top('country.mr', 'country.mr', .857), ...flags.slice(1)], 'country.mr'),
+    shape_rank_qa: pattern(['country.es', .77], ['country.by', .74], ['country.ml', .71]) };
+  assert.equal(decided(clear).acceptedId, 'country.mr');
+  const nl = { ...read('flags', [top('country.nl', 'country.nl', .82), top('country.lu', 'country.lu', .8),
+    top('country.py', 'country.py', .79)], 'country.nl'),
+  shape_rank_qa: pattern(['country.lu', .82], ['country.nl', .8], ['country.py', .79]) };
+  assert.equal(decided(nl).acceptedId, 'country.nl');
+  assert.equal(decided({ ...flag, shape_rank_qa: { ...flag.shape_rank_qa, cropPixelSha256: 'x' } }).acceptedId, 'country.ar');
+});

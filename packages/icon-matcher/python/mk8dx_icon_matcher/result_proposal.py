@@ -36,6 +36,20 @@ COLOUR_GUARD = True
 NL_SETTLED_GUARD = True
 NL_LU_GAP = 0.05
 BAND_RATIO_GUARD = True
+# A result-card character accepted on its icon alone (no printed name supports it) must clear
+# the scores an unseen or misread character still reaches: on phone photos of a TV a Mii read
+# as Metal Mario or white Yoshi, and an Inkling Girl read as black Birdo, scored up to 0.8252
+# against the 0.80 closed-set gate. Below this the best match stays a reviewed proposal.
+VISUAL_CHARACTER_MIN = 0.83
+# A flag accepted on colour while the contrast-invariant pattern rank (shape_rank_qa, full RGB NCC)
+# puts another flag clearly first (or leaves it out of its top three) needs a clear colour score.
+# Flags with the same pattern (NL, LU) stay within FLAG_PATTERN_TIE of each other. Measured: a
+# washed-out NL and US on phone photos read as AR at 0.825 and 0.805; correct disagreeing reads
+# (MR, CY on the public test set, the pattern arm off by a small crop shift) scored 0.857 and 0.867.
+FLAG_PATTERN_TIE = 0.05
+FLAG_PATTERN_DISAGREE_MIN = 0.85
+# Evidence of a kart or glider colour taken from the character's catalog colour (context.combine_part).
+_CHARACTER_COLOUR = ("character_part_relation", "character_part_top3_variant")
 
 
 def _lu_gap(distinct_top: list | None) -> float:
@@ -180,7 +194,25 @@ def _compose_field(field: str, entry: dict | None) -> dict:
                   and photometric.get("status") == "corrected" and photometric.get("blueClipped") is True)
     if blue_doubt:
         accepted_id = None
+    # A character settled by its icon alone needs a clear score (VISUAL_CHARACTER_MIN).
+    weak_character = (field == "character" and accepted_id is not None and visual is not None
+                      and visual.get("profile") == "result"
+                      and (context is None or list((chosen or {}).get("evidence") or []) == ["visual"])
+                      and raw_top[0]["score"] < VISUAL_CHARACTER_MIN)
+    if weak_character:
+        accepted_id = context_accepted = None
     shape = (visual or {}).get("shape_rank_qa")
+    # A flag whose pattern rank disagrees needs a clear colour score (FLAG_PATTERN_DISAGREE_MIN).
+    pattern_doubt = False
+    if (field == "flag" and accepted_id is not None and isinstance(shape, dict)
+            and shape.get("mode") == "full_rgb_ncc" and shape.get("top")
+            and shape.get("cropPixelSha256") == visual.get("cropPixelSha256")):
+        pattern = next((c["score"] for c in shape["top"] if c.get("id") == accepted_id), None)
+        colour_score = next((i["score"] for i in raw_top if i["id"] == accepted_id), raw_top[0]["score"])
+        pattern_doubt = ((pattern is None or shape["top"][0]["score"] - pattern > FLAG_PATTERN_TIE)
+                         and colour_score < FLAG_PATTERN_DISAGREE_MIN)
+    if pattern_doubt:
+        accepted_id = None
     lu_shape = None
     if (tricolor and tricolor.get("proposalId") == "country.lu" and isinstance(shape, dict)
             and shape.get("cropPixelSha256") == visual.get("cropPixelSha256")
@@ -244,6 +276,8 @@ def _compose_field(field: str, entry: dict | None) -> dict:
                 *(["flag_tricolor_evidence"] if tricolor else []),
                 *(["flag_nl_distinctive_settled"] if nl_settled else []),
                 *(["photometric_blue_clipped"] if blue_doubt else []),
+                *(["weak_visual_character"] if weak_character else []),
+                *(["flag_pattern_disagreement"] if pattern_doubt else []),
                 *(["flag_lu_pattern"] if lu_shape else []),
                 *(["flag_exposure_rank"] if exposed_top else []),
                 *(["family_colour_rank"] if colour_top else [])]
@@ -287,5 +321,13 @@ def _open_set_decision(field: str, visual: dict | None, raw_top: list, out: dict
 
 def compose_result_proposal(owner: dict) -> dict:
     """Proposal for one owner's five result-card fields (TS: composeResultProposal)."""
-    return {"schema": "mk8dx.web-result-field-proposal.v1",
-            "fields": {field: _compose_field(field, (owner or {}).get(field)) for field in FIELDS}}
+    fields = {field: _compose_field(field, (owner or {}).get(field)) for field in FIELDS}
+    # A kart or glider colour taken from the character's catalog colour is settled only while
+    # the card accepts that character; otherwise the colour stays a reviewed proposal.
+    if fields["character"]["acceptedId"] is None:
+        for field in ("kart", "glider"):
+            part = fields[field]
+            if part["acceptedId"] is not None and any(e in part["evidence"] for e in _CHARACTER_COLOUR):
+                fields[field] = {**part, "status": "proposed", "acceptedId": None, "reviewRequired": True,
+                                 "evidence": [*part["evidence"], "character_colour_unaccepted"]}
+    return {"schema": "mk8dx.web-result-field-proposal.v1", "fields": fields}

@@ -138,3 +138,66 @@ def test_a_glider_colour_that_follows_the_character_is_proposed_not_accepted():
     plain = compose_result_proposal({"glider": {"shared_icon_qa": glider, "part_text_qa": {
         "chosen": {**chosen, "suggestedId": None}}}})["fields"]["glider"]
     assert plain["selectedId"] == "glider.super" and plain["acceptedId"] is None
+
+
+def test_a_character_accepted_on_its_icon_alone_needs_a_clear_score():
+    # Phone photos of a TV: a Mii read as white Yoshi at 0.806; its glider took the white colour
+    # from that character's catalog relation (#99).
+    mii = read("characters", [("character_variant.yoshi.021_white", "character.yoshi", .806),
+                              ("character.rosalina", "character.rosalina", .786)],
+               "character_variant.yoshi.021_white")
+    glider = read("gliders", [("glider_variant.super_glider.032_rosalina", "glider.super_glider", .79),
+                              ("glider_variant.super_glider.044_yoshi", "glider.super_glider", .77)], status="unknown")
+    relation = {"chosen": {"id": "glider_variant.super_glider.042_white", "familyId": "glider.super_glider",
+                           "status": "accepted", "evidence": ["visual_family", "text_family", "character_part_relation"]}}
+    owner = {"character": {"shared_icon_qa": mii, "character_text_qa": {"chosen": {
+        "id": "character_variant.yoshi.021_white", "familyId": "character.yoshi", "status": "accepted",
+        "evidence": ["visual"]}}}, "glider": {"shared_icon_qa": glider, "part_text_qa": relation}}
+    fields = compose_result_proposal(owner)["fields"]
+    character = fields["character"]
+    assert character["acceptedId"] is None and character["selectedId"] == "character_variant.yoshi.021_white"
+    assert "weak_visual_character" in character["evidence"] and character["top"][0]["basis"] == "visual"
+    assert fields["glider"]["acceptedId"] is None
+    assert fields["glider"]["selectedId"] == "glider_variant.super_glider.042_white"
+    assert "character_colour_unaccepted" in fields["glider"]["evidence"]
+    # A clear icon score, or a printed name, still settles the character and its catalog colour.
+    clear = {**mii, "top": [{**mii["top"][0], "score": .83}, mii["top"][1]]}
+    fields = compose_result_proposal({**owner, "character": {**owner["character"], "shared_icon_qa": clear}})["fields"]
+    assert fields["character"]["acceptedId"] == "character_variant.yoshi.021_white"
+    assert fields["glider"]["acceptedId"] == "glider_variant.super_glider.042_white"
+    named = {"chosen": {"id": "character_variant.yoshi.021_white", "familyId": "character.yoshi",
+                        "status": "accepted", "evidence": ["visual_family", "exact_name"]}}
+    fields = compose_result_proposal({**owner, "character": {"shared_icon_qa": mii,
+                                                             "character_text_qa": named}})["fields"]
+    assert fields["character"]["acceptedId"] == "character_variant.yoshi.021_white"
+    # The Select-a-Ghost profile keeps its own gate.
+    panel = {**mii, "profile": "ghost_select"}
+    assert compose_result_proposal({"character": {"shared_icon_qa": panel}})["fields"]["character"]["acceptedId"]
+
+
+def _pattern(*top):
+    return {"mode": "full_rgb_ncc", "cropPixelSha256": "c", "margin": top[0][1] - top[1][1],
+            "top": [{"id": i, "score": s} for i, s in top]}
+
+
+def test_a_flag_whose_pattern_rank_disagrees_needs_a_clear_colour_score():
+    # A washed-out US flag on a phone photo read as AR on colour; the pattern rank says otherwise.
+    flags = [("country.ar", "country.ar", .805), ("country.cy", "country.cy", .772), ("country.jp", "country.jp", .754)]
+    flag = read("flags", flags, "country.ar",
+                shape_rank_qa=_pattern(("country.aw", .345), ("country.nz", .284), ("country.ar", .278)))
+    proposal = compose_result_proposal({"flag": {"shared_icon_qa": flag}})["fields"]["flag"]
+    assert proposal["acceptedId"] is None and proposal["selectedId"] == "country.ar"
+    assert "flag_pattern_disagreement" in proposal["evidence"]
+    # Left out of the pattern top three: the same.
+    out = {**flag, "shape_rank_qa": _pattern(("country.ua", .63), ("country.aw", .52), ("country.az", .46))}
+    assert compose_result_proposal({"flag": {"shared_icon_qa": out}})["fields"]["flag"]["acceptedId"] is None
+    # A clear colour score, a pattern tie (NL and LU share a pattern) or agreement keeps it.
+    clear = read("flags", [("country.mr", "country.mr", .857), *flags[1:]], "country.mr",
+                 shape_rank_qa=_pattern(("country.es", .77), ("country.by", .74), ("country.ml", .71)))
+    assert compose_result_proposal({"flag": {"shared_icon_qa": clear}})["fields"]["flag"]["acceptedId"] == "country.mr"
+    nl = read("flags", [("country.nl", "country.nl", .82), ("country.lu", "country.lu", .80),
+                        ("country.py", "country.py", .79)], "country.nl",
+              shape_rank_qa=_pattern(("country.lu", .82), ("country.nl", .80), ("country.py", .79)))
+    assert compose_result_proposal({"flag": {"shared_icon_qa": nl}})["fields"]["flag"]["acceptedId"] == "country.nl"
+    stale = {**flag, "shape_rank_qa": {**flag["shape_rank_qa"], "cropPixelSha256": "x"}}
+    assert compose_result_proposal({"flag": {"shared_icon_qa": stale}})["fields"]["flag"]["acceptedId"] == "country.ar"

@@ -10,7 +10,7 @@ the lap rows and the Select-a-Ghost panel are. It exists three times, kept equal
 | TypeScript | `ts/` | the browser scanner (`apps/timetrials-scanner-web`) |
 | Java | `java/`, `java-result/` | the Android scan runtime |
 
-The reader declares one **field-semantics version** (`FIELD_SEMANTICS_VERSION`, source candidate `0.4.3`). The Python,
+The reader declares one **field-semantics version** (`FIELD_SEMANTICS_VERSION`, source candidate `0.4.4`). The Python,
 TypeScript and Java declarations must be equal; `python/tests/test_version.py` checks this.
 
 Ghost Select picker version 2 can use an independently accepted top icon to
@@ -74,6 +74,26 @@ pairs a character with a kart or glider colour that character cannot have (field
   blocks, the field is `unknown` with the catalog colour as `suggestedId` (`character_colour_suggestion`).
 
 `suggestedId` is only a review proposal: the result proposal shows it first with a `?` and never accepts it.
+
+### Result-card accept guards for photos
+
+The result proposal (`result_proposal`, `sharedResultProposal.ts`, `ResultProposal.java`) keeps three readings
+as a reviewed best match (`?`) instead of accepting them. A wrong ID is worse than a decline; on phone photos of a
+TV these readings accepted wrong IDs (a Mii as Metal Mario or white Yoshi, an Inkling Girl as black Birdo, NL and US
+as AR).
+
+- **A character settled by its icon alone** (no printed name supports it; result profile) needs a top score of at
+  least `VISUAL_CHARACTER_MIN` (0.83) instead of the 0.80 closed-set gate (`weak_visual_character`). The wrong
+  readings scored at most 0.8252; a character that is not in the catalog, such as a Mii, still finds a look-alike
+  there. A name decision and the Select-a-Ghost profile are unchanged.
+- **A kart or glider colour taken from the character's catalog colour** (`character_part_relation`,
+  `character_part_top3_variant`) is accepted only while the card accepts that character
+  (`character_colour_unaccepted`), the same rule as above: an unaccepted character never settles a colour.
+- **A flag whose pattern rank disagrees** (the contrast-invariant `shape_rank_qa` puts another flag more than
+  `FLAG_PATTERN_TIE` (0.05) ahead, or leaves the flag out of its top three) needs a colour score of at least
+  `FLAG_PATTERN_DISAGREE_MIN` (0.85) (`flag_pattern_disagreement`). Flags with one pattern (NL and LU) stay within the
+  tie. The wrong AR readings scored 0.825 and 0.805; the correct disagreeing readings on the public test set (MR and
+  CY, the pattern arm off by a small crop shift) scored 0.857 and 0.867.
 
 ### Numeric clue IDs
 

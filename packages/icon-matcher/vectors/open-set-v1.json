@@ -14413,13 +14413,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.luigi",
     "selectedId": "character.luigi",
-    "acceptedId": "character.luigi",
+    "acceptedId": null,
     "proposedFamilyId": "character.luigi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.luigi",
@@ -14654,13 +14656,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.pauline",
     "selectedId": "character.pauline",
-    "acceptedId": "character.pauline",
+    "acceptedId": null,
     "proposedFamilyId": "character.pauline",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.pauline",
@@ -15518,13 +15522,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.rosalina",
     "selectedId": "character.rosalina",
-    "acceptedId": "character.rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.rosalina",
@@ -15946,13 +15952,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.yoshi",
     "selectedId": "character.yoshi",
-    "acceptedId": "character.yoshi",
+    "acceptedId": null,
     "proposedFamilyId": "character.yoshi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.yoshi",
@@ -15962,21 +15971,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.diddy_kong",
       "matchScore": 0.709,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character.baby_rosalina",
-      "matchScore": 0.679,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.72,
+     "familyMargin": 0.01100000000000001
+    }
    }
   },
   {
@@ -16870,13 +16885,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.baby_rosalina",
     "selectedId": "character.baby_rosalina",
-    "acceptedId": "character.baby_rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.baby_rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.baby_rosalina",
@@ -17298,13 +17315,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.rosalina",
     "selectedId": "character.rosalina",
-    "acceptedId": "character.rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.rosalina",
@@ -17314,21 +17334,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.yoshi",
       "matchScore": 0.7674,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character.baby_rosalina",
-      "matchScore": 0.7564,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7784,
+     "familyMargin": 0.01100000000000001
+    }
    }
   },
   {
@@ -17360,13 +17386,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.pauline",
     "selectedId": "character.pauline",
-    "acceptedId": "character.pauline",
+    "acceptedId": null,
     "proposedFamilyId": "character.pauline",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.pauline",
@@ -18667,13 +18695,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.pauline",
     "selectedId": "character.pauline",
-    "acceptedId": "character.pauline",
+    "acceptedId": null,
     "proposedFamilyId": "character.pauline",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.pauline",
@@ -19088,13 +19118,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.yoshi",
     "selectedId": "character.yoshi",
-    "acceptedId": "character.yoshi",
+    "acceptedId": null,
     "proposedFamilyId": "character.yoshi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.yoshi",
@@ -19104,6 +19137,13 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.luigi",
       "matchScore": 0.7357,
       "textFuzzy": null,
@@ -19111,7 +19151,13 @@
       "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7397,
+     "familyMargin": 0.0040000000000000036
+    }
    }
   },
   {
@@ -20300,13 +20346,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.pauline",
     "selectedId": "character.pauline",
-    "acceptedId": "character.pauline",
+    "acceptedId": null,
     "proposedFamilyId": "character.pauline",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.pauline",
@@ -20909,13 +20957,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character_variant.luigi.001_x",
     "selectedId": "character_variant.luigi.001_x",
-    "acceptedId": "character_variant.luigi.001_x",
+    "acceptedId": null,
     "proposedFamilyId": "character.luigi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character_variant.luigi.001_x",
@@ -21026,13 +21076,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.diddy_kong",
     "selectedId": "character.diddy_kong",
-    "acceptedId": "character.diddy_kong",
+    "acceptedId": null,
     "proposedFamilyId": "character.diddy_kong",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.diddy_kong",
@@ -21042,21 +21095,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.baby_rosalina",
       "matchScore": 0.6942,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character_variant.yoshi.001_x",
-      "matchScore": 0.6932,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7032,
+     "familyMargin": 0.009000000000000008
+    }
    }
   },
   {
@@ -21546,13 +21605,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.diddy_kong",
     "selectedId": "character.diddy_kong",
-    "acceptedId": "character.diddy_kong",
+    "acceptedId": null,
     "proposedFamilyId": "character.diddy_kong",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.diddy_kong",
@@ -21857,13 +21918,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.pauline",
     "selectedId": "character.pauline",
-    "acceptedId": "character.pauline",
+    "acceptedId": null,
     "proposedFamilyId": "character.pauline",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.pauline",
@@ -21873,21 +21937,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.rosalina",
       "matchScore": 0.7497,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character_variant.diddy_kong.001_x",
-      "matchScore": 0.7487,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7587,
+     "familyMargin": 0.009000000000000008
+    }
    }
   },
   {
@@ -22223,13 +22293,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character_variant.baby_rosalina.001_x",
     "selectedId": "character_variant.baby_rosalina.001_x",
-    "acceptedId": "character_variant.baby_rosalina.001_x",
+    "acceptedId": null,
     "proposedFamilyId": "character.baby_rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character_variant.baby_rosalina.001_x",
@@ -22596,13 +22668,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character_variant.luigi.001_x",
     "selectedId": "character_variant.luigi.001_x",
-    "acceptedId": "character_variant.luigi.001_x",
+    "acceptedId": null,
     "proposedFamilyId": "character.luigi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character_variant.luigi.001_x",
@@ -24391,13 +24465,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.baby_rosalina",
     "selectedId": "character.baby_rosalina",
-    "acceptedId": "character.baby_rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.baby_rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.baby_rosalina",
@@ -24407,21 +24484,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character_variant.luigi.001_x",
       "matchScore": 0.7805,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character.rosalina",
-      "matchScore": 0.7505,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7845,
+     "familyMargin": 0.0040000000000000036
+    }
    }
   },
   {
@@ -24764,13 +24847,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.diddy_kong",
     "selectedId": "character.diddy_kong",
-    "acceptedId": "character.diddy_kong",
+    "acceptedId": null,
     "proposedFamilyId": "character.diddy_kong",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.diddy_kong",
@@ -24888,13 +24973,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.yoshi",
     "selectedId": "character.yoshi",
-    "acceptedId": "character.yoshi",
+    "acceptedId": null,
     "proposedFamilyId": "character.yoshi",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.yoshi",
@@ -25316,13 +25403,15 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.rosalina",
     "selectedId": "character.rosalina",
-    "acceptedId": "character.rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character"
+    ],
     "top": [
      {
       "id": "character.rosalina",
@@ -26574,13 +26663,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character_variant.baby_rosalina.001_x",
     "selectedId": "character_variant.baby_rosalina.001_x",
-    "acceptedId": "character_variant.baby_rosalina.001_x",
+    "acceptedId": null,
     "proposedFamilyId": "character.baby_rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character_variant.baby_rosalina.001_x",
@@ -26590,21 +26682,27 @@
       "basis": "visual"
      },
      {
-      "id": "character.luigi",
-      "matchScore": 0.8024,
+      "id": "character.mii_medium",
+      "matchScore": null,
       "textFuzzy": null,
       "distinctiveDistance": null,
-      "basis": "visual"
+      "basis": "open_set"
      },
      {
-      "id": "character.rosalina",
+      "id": "character.luigi",
       "matchScore": 0.8024,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.8034,
+     "familyMargin": 0.0010000000000000009
+    }
    }
   },
   {
@@ -26636,13 +26734,16 @@
     "catalogSha256": "k"
    },
    "field": {
-    "status": "accepted",
+    "status": "proposed",
     "proposedId": "character.baby_rosalina",
     "selectedId": "character.baby_rosalina",
-    "acceptedId": "character.baby_rosalina",
+    "acceptedId": null,
     "proposedFamilyId": "character.baby_rosalina",
-    "reviewRequired": false,
-    "evidence": [],
+    "reviewRequired": true,
+    "evidence": [
+     "weak_visual_character",
+     "open_set_mii_alternative"
+    ],
     "top": [
      {
       "id": "character.baby_rosalina",
@@ -26652,21 +26753,27 @@
       "basis": "visual"
      },
      {
+      "id": "character.mii_medium",
+      "matchScore": null,
+      "textFuzzy": null,
+      "distinctiveDistance": null,
+      "basis": "open_set"
+     },
+     {
       "id": "character.rosalina",
       "matchScore": 0.7357,
       "textFuzzy": null,
       "distinctiveDistance": null,
       "basis": "visual"
-     },
-     {
-      "id": "character_variant.rosalina.001_x",
-      "matchScore": 0.6557,
-      "textFuzzy": null,
-      "distinctiveDistance": null,
-      "basis": "visual"
      }
     ],
-    "openSet": null
+    "openSet": {
+     "id": "character.mii_medium",
+     "label": "Mii",
+     "mode": "alternative",
+     "score": 0.7447,
+     "familyMargin": 0.009000000000000008
+    }
    }
   },
   {
