@@ -271,6 +271,15 @@
 .tournament-op__incoming-card > label > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .tournament-op__incoming-card > label > input,
 .tournament-op__incoming-card > label > select { width: 100%; box-sizing: border-box; }
+.tournament-op__incoming-placement {
+  grid-column: 1 / -1; display: grid; gap: var(--ds-space-sm) var(--ds-space-md); align-items: end; min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.tournament-op__incoming-placement > label { display: grid; gap: var(--ds-space-xs); min-width: 0; }
+.tournament-op__incoming-placement > label > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.tournament-op__incoming-placement > label > input,
+.tournament-op__incoming-placement > label > select { width: 100%; box-sizing: border-box; }
+.tournament-op__incoming-placement > p { grid-column: 1 / -1; margin: 0; }
 .tournament-op__create, .tournament-op__race-form, .tournament-op__manual-form, .tournament-op__guest-form,
 .tournament-op__search, .tournament-op__move { display: grid; gap: var(--ds-space-md); }
 .tournament-op__recent-roster { display: flex; flex-wrap: wrap; gap: var(--ds-space-sm); margin-block: .65rem; }

@@ -369,25 +369,108 @@ function exactSuggestedPlayer(
   return matches.length === 1 ? matches[0]!.playerId : null;
 }
 
-function correctedResult(
+export type ReviewedPlacementScore = Readonly<{
+  racePoints: number;
+  totalBeforeRace: number;
+  totalAfterRace: number;
+  rankAfterRace: number;
+}>;
+
+/**
+ * The reviewed score of every placement: the total after the race is the
+ * reviewed total before it plus the race points (unchanged when the race does
+ * not count), and the rank is the competition rank of those totals. This is
+ * the equation the API checks on acceptance (`validateScoringSemantics`), so a
+ * reviewer corrects a misread cumulative total, never the race points.
+ * Returns null for a row whose values cannot be used.
+ */
+export function reviewedPlacementScores(
+  racePoints: readonly unknown[],
+  totalsBefore: readonly string[],
+  countsTowardStandings: boolean,
+): readonly (ReviewedPlacementScore | null)[] {
+  const after = racePoints.map((points, index) => {
+    const text = totalsBefore[index]?.trim() ?? "";
+    const before = /^\d+$/.test(text) ? Number(text) : Number.NaN;
+    if (!Number.isSafeInteger(before) || typeof points !== "number" ||
+        !Number.isSafeInteger(points) || points < 0) return null;
+    const total = before + (countsTowardStandings ? points : 0);
+    return Number.isSafeInteger(total) ? { racePoints: points, before, total } : null;
+  });
+  const totals = after.flatMap((entry) => entry === null ? [] : [entry.total]);
+  return after.map((entry) => entry === null ? null : {
+    racePoints: entry.racePoints,
+    totalBeforeRace: entry.before,
+    totalAfterRace: entry.total,
+    rankAfterRace: 1 + totals.filter((total) => total > entry.total).length,
+  });
+}
+
+/**
+ * The result the Director accepts: Track, Player links, reviewed observed
+ * names and reviewed totals. The submitted result is left untouched; the API
+ * keeps it as the incoming evidence and validates this one before it writes.
+ */
+export function correctedResult(
   pending: IncomingTournamentResult,
-  track: HTMLInputElement,
-  mappings: readonly HTMLSelectElement[],
+  trackId: string,
+  playerIds: readonly string[],
+  names: readonly string[],
+  totalsBefore: readonly string[],
 ): Readonly<Record<string, unknown>> {
   const result = { ...pending.result };
   const placementsValue = result["placements"];
   if (!Array.isArray(placementsValue)) throw new Error("The pending result has no placements.");
-  result["trackId"] = track.value.trim();
+  const placements = placementsValue.map(row);
+  const scores = reviewedPlacementScores(
+    placements.map((placement) => row(placement["scoring"])["racePoints"]),
+    totalsBefore,
+    result["countsTowardStandings"] !== false,
+  );
+  if (scores.some((score) => score === null)) {
+    throw new Error(localized(
+      "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.",
+      "Vul voor elke speler een heel totaal vóór de race in (0 of meer). Een uitslag zonder racepunten kan hier niet worden geaccepteerd; wijs hem af.",
+    ));
+  }
+  const trimmedNames = placements.map((_, index) => names[index]?.trim() ?? "");
+  if (trimmedNames.some((name) => name.length < 1 || name.length > 64)) {
+    throw new Error(localized(
+      "Enter an observed name of 1 to 64 characters for every Player.",
+      "Vul voor elke speler een waargenomen naam van 1 tot 64 tekens in.",
+    ));
+  }
+  result["trackId"] = trackId.trim();
+  // The issues stay with the accepted result: the audit shows what was flagged.
   result["verification"] = {
     ...row(result["verification"]),
     status: "producer_check_passed",
     method: "tournament_manager_human_confirmation",
   };
-  result["placements"] = placementsValue.map((value, index) => ({
-    ...row(value),
-    participantReference: { namespace: "player", value: mappings[index]!.value },
-  }));
+  result["placements"] = placements.map((placement, index) => {
+    const score = scores[index]!;
+    return {
+      ...placement,
+      observedPlayerName: trimmedNames[index]!,
+      participantReference: { namespace: "player", value: playerIds[index] ?? "" },
+      scoring: {
+        ...row(placement["scoring"]),
+        totalBeforeRace: score.totalBeforeRace,
+        totalAfterRace: score.totalAfterRace,
+        rankAfterRace: score.rankAfterRace,
+      },
+    };
+  });
   return result;
+}
+
+/** The review messages a producer attached to a result (e.g. a total-score mismatch). */
+export function reviewIssueMessages(result: Readonly<Record<string, unknown>>): readonly string[] {
+  const verification = row(result["verification"]);
+  if (verification["status"] !== "needs_review" && verification["status"] !== "producer_check_failed") return [];
+  const issues = Array.isArray(verification["issues"]) ? verification["issues"] : [];
+  return issues.map((issue) => row(issue)["message"])
+    .filter((message): message is string => typeof message === "string" && message.trim() !== "");
 }
 
 export function provisionalIncomingGroupSummaries(
@@ -475,8 +558,50 @@ function pendingCard(
   const track = input(document);
   track.value = typeof result["trackId"] === "string" ? result["trackId"] : "";
 
+  const issueMessages = reviewIssueMessages(result);
+  const reviewNotice = document.createElement("p");
+  reviewNotice.className = "tournament-op__warning";
+  reviewNotice.textContent = issueMessages.length === 0 ? "" : localized(
+    `Flagged for review: ${issueMessages.join(" · ")}. Check the names and totals against the recording; correct the total before the race where it was misread.`,
+    `Gemarkeerd voor controle: ${issueMessages.join(" · ")}. Controleer de namen en totalen met de opname; corrigeer het totaal vóór de race waar het verkeerd is gelezen.`,
+  );
+
   const placements = Array.isArray(result["placements"]) ? result["placements"] : [];
+  const countsTowardStandings = result["countsTowardStandings"] !== false;
   const observedNames: string[] = [];
+  const names: HTMLInputElement[] = [];
+  const totalsBefore: HTMLInputElement[] = [];
+  const scoreNotes: HTMLParagraphElement[] = [];
+  const racePoints = placements.map((placementValue) => row(row(placementValue)["scoring"])["racePoints"]);
+  const submittedAfter = placements.map((placementValue) => row(row(placementValue)["scoring"])["totalAfterRace"]);
+  // Recalculate every row on each edit: one corrected total can change every rank.
+  const refreshScores = (): void => {
+    const scores = reviewedPlacementScores(racePoints, totalsBefore.map((before) => before.value), countsTowardStandings);
+    scores.forEach((score, index) => {
+      const note = scoreNotes[index]!;
+      const points = typeof racePoints[index] === "number" ? String(racePoints[index]) : "?";
+      const submitted = typeof submittedAfter[index] === "number" ? submittedAfter[index] as number : null;
+      if (score === null) {
+        note.className = "tournament-op__warning";
+        note.textContent = localized(
+          `Race points: ${points} · enter a whole total before the race to calculate the total after it.`,
+          `Racepunten: ${points} · vul een heel totaal vóór de race in om het totaal erna te berekenen.`,
+        );
+        return;
+      }
+      const changed = submitted !== null && submitted !== score.totalAfterRace;
+      note.className = changed ? "tournament-op__warning" : "tournament-op__hint";
+      note.textContent = changed
+        ? localized(
+          `Race points: ${score.racePoints} · total after race: ${score.totalAfterRace} · rank: ${score.rankAfterRace} · submitted total was ${submitted}`,
+          `Racepunten: ${score.racePoints} · totaal na race: ${score.totalAfterRace} · positie: ${score.rankAfterRace} · aangeleverd totaal was ${submitted}`,
+        )
+        : localized(
+          `Race points: ${score.racePoints} · total after race: ${score.totalAfterRace} · rank: ${score.rankAfterRace}`,
+          `Racepunten: ${score.racePoints} · totaal na race: ${score.totalAfterRace} · positie: ${score.rankAfterRace}`,
+        );
+    });
+  };
   const mappings = placements.map((placementValue, index) => {
     const placement = row(placementValue);
     const reference = row(placement["participantReference"]);
@@ -489,6 +614,20 @@ function pendingCard(
       ? placement["observedPlayerName"]
       : typeof reference["value"] === "string" ? reference["value"] : `Position ${index + 1}`;
     observedNames.push(observed);
+    const name = input(document);
+    name.maxLength = 64;
+    name.value = observed;
+    names.push(name);
+    const before = input(document, "number");
+    before.min = "0";
+    before.step = "1";
+    before.inputMode = "numeric";
+    const submittedBefore = row(placement["scoring"])["totalBeforeRace"];
+    before.value = typeof submittedBefore === "number" ? String(submittedBefore) : "";
+    before.addEventListener("input", refreshScores);
+    totalsBefore.push(before);
+    const scoreNote = document.createElement("p");
+    scoreNotes.push(scoreNote);
     const suggestion = exactSuggestedPlayer(options, observed, group.value);
     for (const participant of tournament.participants) {
       const option = document.createElement("option");
@@ -500,9 +639,24 @@ function pendingCard(
         (reference["namespace"] !== "player" && participant.playerId === suggestion);
       select.append(option);
     }
-    card.append(label(document, `${String(placement["finishPosition"] ?? index + 1)}. ${observed}`, select));
+    const position = String(placement["finishPosition"] ?? index + 1);
+    // One row per placement: what was read, who it is, and the total it starts from.
+    const placementRow = document.createElement("div");
+    placementRow.className = "tournament-op__incoming-placement";
+    placementRow.append(
+      label(document, `${position}. ${localized("Observed name", "Waargenomen naam")}`, name),
+      label(document, `${position}. ${localized("Player", "Speler")}`, select),
+      label(document, `${position}. ${localized("Total before race", "Totaal vóór race")}`, before),
+      scoreNote,
+    );
+    card.append(placementRow);
     return select;
   });
+  refreshScores();
+  const reviewedResult = (): Readonly<Record<string, unknown>> => correctedResult(
+    pending, track.value, mappings.map((mapping) => mapping.value),
+    names.map((name) => name.value), totalsBefore.map((before) => before.value),
+  );
 
   const reason = input(document);
   reason.value = localized("Confirmed by the Director", "Bevestigd door de Directeur");
@@ -547,12 +701,19 @@ function pendingCard(
       );
       return;
     }
+    let reviewed: Readonly<Record<string, unknown>>;
+    try {
+      reviewed = reviewedResult();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : String(error);
+      return;
+    }
     accept.disabled = true;
     void client.accept(pending, {
       tournamentRevision: tournament.summary.revision,
       groupId: group.value,
       raceNumber: selectedRace,
-      correctedResult: correctedResult(pending, track, mappings),
+      correctedResult: reviewed,
       ...(pending.occurredAtMs === null ? {} : { occurredAtMs: pending.occurredAtMs }),
       reason: reason.value,
     }, options.signal).then(() => {
@@ -580,7 +741,7 @@ function pendingCard(
 
   if (!batchManaged) actions.append(accept);
   actions.append(reject);
-  card.prepend(title, meta, label(document, localized("Group / phase", "Groep / fase"), group), label(document, localized("Race number", "Racenummer"), raceNumber), label(document, localized("Track", "Circuit"), track));
+  card.prepend(title, meta, ...(reviewNotice.textContent === "" ? [] : [reviewNotice]), label(document, localized("Group / phase", "Groep / fase"), group), label(document, localized("Race number", "Racenummer"), raceNumber), label(document, localized("Track", "Circuit"), track));
   card.append(label(document, localized("Review note", "Controlenotitie"), reason), actions, status);
   return {
     element: card,
@@ -597,7 +758,15 @@ function pendingCard(
         incomingResultId: pending.incomingResultId,
         expectedRevision: pending.revision,
         raceNumber: selectedRace,
-        correctedResult: correctedResult(pending, track, mappings),
+        correctedResult: (() => {
+          try {
+            return reviewedResult();
+          } catch (error) {
+            // Say it on this race's card as well: the batch reports on the first card only.
+            status.textContent = error instanceof Error ? error.message : String(error);
+            throw error;
+          }
+        })(),
         ...(pending.occurredAtMs === null ? {} : { occurredAtMs: pending.occurredAtMs }),
       };
     },

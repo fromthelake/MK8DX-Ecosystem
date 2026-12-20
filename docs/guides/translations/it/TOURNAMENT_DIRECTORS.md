@@ -238,10 +238,11 @@ l'hai confermata in **Risultati in arrivo**.
 
 ### Controllare cosa è stato letto
 
-L'OCR può leggere male un nome, un piazzamento o un punteggio cumulativo. Confronta ogni gara con lo schermo o la registrazione prima
-di confermarla. Una limitazione nota: Tournament Live può esportare un risultato di gara corretto con un totale cumulativo
-letto male, e il controllo sul sito non può modificare il nome o il totale osservato (vedi
-[Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
+L'OCR può leggere male un nome, un piazzamento o un punteggio cumulativo. Confronta ogni gara con lo schermo o la
+registrazione prima di confermarla. Una gara segnalata da Tournament Live (per esempio un totale che non torna) lo
+indica sulla sua scheda in **Risultati in arrivo**. Lì puoi correggere ogni nome osservato e ogni totale prima della
+gara; il sito ricalcola poi il totale dopo la gara e la posizione dai punti gara, e l'API ricontrolla questa somma
+alla conferma (vedi [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Senza una lingua scelta, gli strumenti riconoscono da soli la lingua di ogni console dal contatore di gara all'inizio
 di ogni gara ("1st Race", "Race 1", "Rennen 1", ...): appena due contatori mostrano la stessa lingua, i nomi dei

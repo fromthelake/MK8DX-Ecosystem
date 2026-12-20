@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker ist bereit, aber die MK8DX-Dienste sind es nicht.",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "Öffne MK8DX beheer und wähle 2 (Starten), dann 3 (Prüfen).",
   "Press Enter to close this MK8DX message.": "Drücke die Eingabetaste, um diese MK8DX-Meldung zu schließen.",
-  "Waiting up to 10 minutes for Docker Desktop.": "Bis zu 10 Minuten auf Docker Desktop warten."
+  "Waiting up to 10 minutes for Docker Desktop.": "Bis zu 10 Minuten auf Docker Desktop warten.",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "Gib für jeden Spieler eine ganze Gesamtpunktzahl vor dem Rennen ein (0 oder mehr). Ein Ergebnis ohne Rennpunkte kann hier nicht angenommen werden; lehne es ab.",
+  "Enter an observed name of 1 to 64 characters for every Player.": "Gib für jeden Spieler einen erkannten Namen mit 1 bis 64 Zeichen ein.",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "Zur Prüfung markiert: {0}. Prüfe Namen und Gesamtpunkte anhand der Aufnahme; korrigiere die Gesamtpunktzahl vor dem Rennen, wo sie falsch gelesen wurde.",
+  "Observed name": "Erkannter Name",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "Rennpunkte: {0} · gib eine ganze Gesamtpunktzahl vor dem Rennen ein, um die danach zu berechnen.",
+  "Race points: {0} · total after race: {1} · rank: {2}": "Rennpunkte: {0} · Gesamt nach dem Rennen: {1} · Rang: {2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "Rennpunkte: {0} · Gesamt nach dem Rennen: {1} · Rang: {2} · übermittelte Gesamtpunktzahl war {3}",
+  "Total before race": "Gesamt vor dem Rennen"
  }
 }

@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "O Docker está pronto, mas os serviços do MK8DX não estão.",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "Abra MK8DX beheer e escolha 2 (iniciar) e depois 3 (verificar).",
   "Press Enter to close this MK8DX message.": "Prima Enter para fechar esta mensagem do MK8DX.",
-  "Waiting up to 10 minutes for Docker Desktop.": "A aguardar pelo Docker Desktop durante até 10 minutos."
+  "Waiting up to 10 minutes for Docker Desktop.": "A aguardar pelo Docker Desktop durante até 10 minutos.",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "Introduz um total inteiro antes da corrida (0 ou mais) para cada jogador. Um resultado sem pontos de corrida não pode ser aceite aqui; rejeita-o.",
+  "Enter an observed name of 1 to 64 characters for every Player.": "Introduz um nome observado de 1 a 64 caracteres para cada jogador.",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "Assinalado para revisão: {0}. Verifica os nomes e totais com a gravação; corrige o total antes da corrida onde foi mal lido.",
+  "Observed name": "Nome observado",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "Pontos da corrida: {0} · introduz um total inteiro antes da corrida para calcular o total depois dela.",
+  "Race points: {0} · total after race: {1} · rank: {2}": "Pontos da corrida: {0} · total após a corrida: {1} · posição: {2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "Pontos da corrida: {0} · total após a corrida: {1} · posição: {2} · o total enviado era {3}",
+  "Total before race": "Total antes da corrida"
  }
 }

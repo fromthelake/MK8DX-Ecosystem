@@ -246,9 +246,10 @@ een race pas als je hem in **Binnenkomende uitslagen** hebt bevestigd.
 ### Controleren wat er gelezen is
 
 OCR kan een naam, een plaats of een opgetelde score verkeerd lezen. Vergelijk elke race met het scherm of de
-opname voordat je hem bevestigt. Een bekende beperking: Tournament Live kan een juiste race-uitslag exporteren met
-een verkeerd gelezen opgeteld totaal, en de controle op de website kan de waargenomen naam of het totaal niet
-aanpassen (zie [Tournament Live op een lokale laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
+opname voordat je hem bevestigt. Een race die Tournament Live heeft gemarkeerd (bijvoorbeeld een totaal dat niet
+klopt) zegt dat op zijn kaart in **Binnenkomende uitslagen**. Daar kun je elke waargenomen naam en elk totaal vóór
+de race corrigeren; de website berekent dan het totaal na de race en de positie opnieuw uit de racepunten, en de
+API controleert die som nogmaals bij het bevestigen (zie [Tournament Live op een lokale laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Zonder gekozen taal bepalen de tools de taal van elke console zelf, aan de raceteller aan het begin van elke
 race ("1st Race", "Race 1", "Rennen 1", ...): zodra twee tellers dezelfde taal tonen, worden baannamen alleen nog in

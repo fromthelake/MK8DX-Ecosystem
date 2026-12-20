@@ -131,6 +131,13 @@ export class FakeNode {
     }
   }
 
+  /** As in the DOM: the nodes go before the existing children, in the order given. */
+  prepend(...nodes: FakeNode[]): void {
+    const existing = this.children.splice(0);
+    this.append(...nodes);
+    this.children.push(...existing);
+  }
+
   replaceChildren(...nodes: (FakeNode | string)[]): void {
     this.textContent = null;
     this.append(...nodes);

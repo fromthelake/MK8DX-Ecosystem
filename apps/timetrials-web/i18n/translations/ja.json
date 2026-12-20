@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker は準備できましたが、MK8DX のサービスはまだ準備できていません。",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "MK8DX beheer を開き、2（起動）、次に3（確認）を選んでください。",
   "Press Enter to close this MK8DX message.": "Enter キーを押すと、この MK8DX メッセージを閉じます。",
-  "Waiting up to 10 minutes for Docker Desktop.": "Docker Desktop の起動を最大10分間待っています。"
+  "Waiting up to 10 minutes for Docker Desktop.": "Docker Desktop の起動を最大10分間待っています。",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "各プレイヤーのレース前の合計を整数（0以上）で入力してください。レースポイントのない結果はここで承認できません。却下してください。",
+  "Enter an observed name of 1 to 64 characters for every Player.": "各プレイヤーの読み取り名を1〜64文字で入力してください。",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "確認が必要: {0}。名前と合計を録画と照合し、誤読されたレース前の合計を修正してください。",
+  "Observed name": "読み取り名",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "レースポイント: {0} · レース前の合計を整数で入力すると、レース後の合計を計算します。",
+  "Race points: {0} · total after race: {1} · rank: {2}": "レースポイント: {0} · レース後の合計: {1} · 順位: {2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "レースポイント: {0} · レース後の合計: {1} · 順位: {2} · 送信された合計は {3}",
+  "Total before race": "レース前の合計"
  }
 }
