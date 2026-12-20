@@ -226,6 +226,25 @@ describe("passwordless authentication product page", () => {
     mounted.unmount();
   });
 
+  it("shows the installation's own product icon on Home, and the committed one otherwise", async () => {
+    const brandArt = async (productIcon: string | null): Promise<string | null> => {
+      const document = new FakeDocument();
+      const root = document.createElement("div");
+      const mounted = mountAuthenticationProductPage(root as unknown as HTMLElement, {
+        client: client({ async productIcon() { return productIcon; } }),
+        pathname: "/", search: "",
+      });
+      await mounted.ready;
+      await settle();
+      const art = descendants(root).find((candidate) =>
+        candidate.className.split(" ").includes("ds-hero__thumb-art")) ?? null;
+      mounted.unmount();
+      return art?.getAttribute("src") ?? null;
+    };
+    expect(await brandArt("/branding/product-icon.png")).toBe("/branding/product-icon.png");
+    expect(await brandArt(null)).toBe("/styles/app-icon-512.png");
+  });
+
   it("explains offline invitation before device approval", async () => {
     const document = new FakeDocument();
     const root = document.createElement("div");

@@ -9,6 +9,19 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   score readers marked for review (for example `total_score_mismatch`: old total plus race points is not the new total)
   was exported with `Needs Review: False`, as if the total had been checked; it now arrives as needing review, with
   its reason. Recovered from an unmerged local fix of 2 October 2026.
+- Site settings that an installation could only get by changing the code are now operator settings, all off by
+  default, so existing installations keep their behaviour and branding (`install.py site-settings`, see the
+  settings guide):
+  - `--world-records on` lets the API import the World Records from the two public MKWRS pages once a day, as a
+    complete set or not at all (`MK8DX_HOSTED_WORLD_RECORD_REFRESH`). Off by default and refused on the offline
+    A2 route; without it the installation keeps its reviewed reference set.
+  - `--android-app-links <SHA256>` (A3, B2): the website states Android App Links for your own signed build
+    instead of the committed empty `assetlinks.json` (`MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON`).
+  - `MK8DX_HOSTED_PRODUCT_ICON_FILE` (A3, B2 and hosted runtimes that serve the website): your own PNG icon is
+    served at `/branding/product-icon.png`, named in `client-config.json`, and used for the tab, the home-screen
+    shortcut and Home.
+- The Tournament report template's example link and the WordPress export's comment name the installation's own
+  website instead of `mk8dx.example`; LiveTrial says which server it refreshed the Player progress from.
 - A2 scheduled jobs carry the installation they belong to: "MK8DX backup", "MK8DX certificate renewal" and "MK8DX start"
   now end in eight characters derived from the installation's state folder (Windows tasks, systemd user units,
   LaunchAgents). A second A2 installation for the same user, such as a test, a move rehearsal or a restore drill,

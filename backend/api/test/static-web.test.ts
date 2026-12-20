@@ -6,8 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "../src/app.js";
 import type { IdentityReadRepository } from "../src/identity/types.js";
+import { loadStaticWebOptions } from "../src/composition/hosted-server.js";
 import {
+  androidAssetLinks,
   loadStaticWebFiles,
+  PRODUCT_ICON_ROUTE,
   StaticWebConfigurationError,
   type StaticWebFile,
 } from "../src/runtime/static-web.js";
@@ -223,5 +226,77 @@ describe("public client config on the root-mounted composition", () => {
       await app.close();
       rmSync(bundle, { recursive: true, force: true });
     }
+  });
+});
+
+describe("installation branding from the operator profile", () => {
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32, 1)]);
+  const fingerprint = Array.from({ length: 32 }, (_, index) => index.toString(16).padStart(2, "0").toUpperCase()).join(":");
+
+  it("keeps the committed defaults when nothing is configured", async () => {
+    expect(files.has(PRODUCT_ICON_ROUTE)).toBe(false);
+    expect(files.get("/.well-known/assetlinks.json")?.body.toString("utf8")).toBe("[]");
+    expect(loadStaticWebOptions({ MK8DX_HOSTED_STATIC_WEB_ROOT: fixtureRoot })).toEqual({});
+  });
+
+  it("serves the configured icon, names it in the client config and states the App Links", async () => {
+    const iconDir = mkdtempSync(join(tmpdir(), "mk8dx-static-icon-"));
+    try {
+      const iconFile = join(iconDir, "icon.png");
+      writeFileSync(iconFile, png);
+      const options = loadStaticWebOptions({
+        MK8DX_HOSTED_STATIC_WEB_ROOT: fixtureRoot,
+        MK8DX_HOSTED_PRODUCT_ICON_FILE: iconFile,
+        MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON: JSON.stringify([fingerprint]),
+      });
+      const branded = await loadStaticWebFiles(fixtureRoot, options);
+      expect(branded.get(PRODUCT_ICON_ROUTE)?.contentType).toBe("image/png");
+      expect(JSON.parse(branded.get("/.well-known/assetlinks.json")!.body.toString("utf8"))).toEqual([{
+        relation: ["delegate_permission/common.handle_all_urls"],
+        target: { namespace: "android_app", package_name: "nl.mariokart8.mk8dxtimetrials",
+                  sha256_cert_fingerprints: [fingerprint] },
+      }]);
+      const app = await buildApp({
+        identityRepository: emptyRepository,
+        staticWeb: { files: branded, origin: "https://mk8dx.example" },
+      });
+      try {
+        expect((await app.inject({ method: "GET", url: "/client-config.json" })).json()).toEqual({
+          schemaVersion: "mk8dx.public-client.v1",
+          websiteOrigin: "https://mk8dx.example",
+          productIcon: PRODUCT_ICON_ROUTE,
+        });
+        const icon = await app.inject({ method: "GET", url: PRODUCT_ICON_ROUTE });
+        expect(icon.statusCode).toBe(200);
+        expect(icon.headers["content-type"]).toBe("image/png");
+      } finally {
+        await app.close();
+      }
+    } finally {
+      rmSync(iconDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails closed on an unusable icon or fingerprint list", async () => {
+    const iconDir = mkdtempSync(join(tmpdir(), "mk8dx-static-bad-icon-"));
+    try {
+      const notPng = join(iconDir, "icon.png");
+      writeFileSync(notPng, "<svg/>");
+      await expect(loadStaticWebFiles(fixtureRoot, { productIconFile: notPng }))
+        .rejects.toThrow(/PNG of at most 1 MiB/);
+      await expect(loadStaticWebFiles(fixtureRoot, { productIconFile: "icon.png" }))
+        .rejects.toThrow(/absolute/);
+      await expect(loadStaticWebFiles(fixtureRoot, { productIconFile: join(iconDir, "absent.png") }))
+        .rejects.toThrow(/could not be read/);
+    } finally {
+      rmSync(iconDir, { recursive: true, force: true });
+    }
+    for (const list of [[], ["ab:cd"], [fingerprint.toLowerCase()], [fingerprint, fingerprint]]) {
+      expect(() => androidAssetLinks(list)).toThrow(StaticWebConfigurationError);
+    }
+    expect(() => loadStaticWebOptions({ MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON: "nope",
+      MK8DX_HOSTED_STATIC_WEB_ROOT: fixtureRoot })).toThrow(/JSON array/);
+    expect(() => loadStaticWebOptions({ MK8DX_HOSTED_PRODUCT_ICON_FILE: "/x.png" }))
+      .toThrow(/MK8DX_HOSTED_STATIC_WEB_ROOT/);
   });
 });

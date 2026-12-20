@@ -113,6 +113,66 @@ class OperatorProfileTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "secrets or generated runtime disagree"):
                 install.status(state)
 
+    def test_site_settings_are_opt_in_and_kept_with_the_profile(self):
+        with tempfile.TemporaryDirectory(prefix="mk8dx site settings ") as temp:
+            state = Path(temp) / "private state"
+            password = Path(temp) / "smtp.txt"
+            password.write_text("synthetic", encoding="utf-8")
+            subprocess.run([sys.executable, str(ROOT / "tooling/install.py"), "init", "--state-dir", str(state),
+                            "--mode", "production", "--domain", "example.invalid", "--smtp-host", "mail.example.invalid",
+                            "--smtp-user", "mailbox@example.invalid", "--smtp-from", "noreply@example.invalid",
+                            "--smtp-password-file", str(password), "--admin-email", "owner@example.invalid"],
+                           check=True, capture_output=True)
+            # A fresh installation keeps the public default: no import, no setting written.
+            self.assertNotIn(install.WORLD_RECORD_REFRESH, install.read_dotenv(state / "api.env"))
+            self.assertNotIn("siteSettings", json.loads((state / "operator-profile.json").read_text()))
+            secrets_before = (state / "secrets.json").read_bytes()
+            self.assertIn("Run apply", _printed(install.change_site_settings, state, world_records="on"))
+            self.assertEqual(install.read_dotenv(state / "api.env")[install.WORLD_RECORD_REFRESH], "true")
+            self.assertEqual(json.loads((state / "operator.json").read_text())[install.WORLD_RECORD_REFRESH], "true")
+            self.assertEqual(json.loads((state / "operator-profile.json").read_text())["siteSettings"],
+                             {"worldRecordRefresh": True})
+            self.assertNotIn(install.WORLD_RECORD_REFRESH, (state / "public-client.json").read_text())
+            _printed(install.status, state)  # profile and runtime still agree
+            # Docker routes serve the gateway image's assetlinks.json; the setting is refused, nothing changes.
+            before = [(state / name).read_bytes() for name in ("operator-profile.json", "operator.json", "api.env")]
+            with self.assertRaisesRegex(ValueError, "A3 and B2"):
+                install.change_site_settings(state, app_links=":".join(["AB"] * 32))
+            self.assertEqual([(state / name).read_bytes() for name in ("operator-profile.json", "operator.json", "api.env")],
+                             before)
+            _printed(install.change_site_settings, state, world_records="off")
+            self.assertNotIn(install.WORLD_RECORD_REFRESH, install.read_dotenv(state / "api.env"))
+            self.assertNotIn(install.WORLD_RECORD_REFRESH, json.loads((state / "operator.json").read_text()))
+            self.assertNotIn("siteSettings", json.loads((state / "operator-profile.json").read_text()))
+            self.assertEqual((state / "secrets.json").read_bytes(), secrets_before)
+            with self.assertRaises(ValueError):
+                install.change_site_settings(state)
+
+    def test_site_settings_fingerprints_and_offline_refusal(self):
+        fingerprint = ":".join(f"{index:02x}" for index in range(32))
+        self.assertEqual(install.app_link_fingerprints(fingerprint), [fingerprint.upper()])
+        self.assertEqual(install.app_link_fingerprints("none"), [])
+        for bad in ("", "AB:CD", f"{fingerprint},{fingerprint}", ",".join([fingerprint.replace("00", "0" + str(n)) for n in range(5)])):
+            with self.assertRaises(ValueError):
+                install.app_link_fingerprints(bad)
+        with tempfile.TemporaryDirectory(prefix="mk8dx offline settings ") as temp:
+            state = Path(temp) / "state"
+            state.mkdir()
+            (state / "operator-profile.json").write_text(json.dumps({"route": "A2_OFFLINE"}), encoding="utf-8")
+            (state / "operator.json").write_text("{}", encoding="utf-8")
+            (state / "api.env").write_text("", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "offline LAN"):
+                install.change_site_settings(state, world_records="on")
+            # B2 (the API serves the website): the fingerprints go to the website's runtime settings.
+            (state / "operator-profile.json").write_text(json.dumps({"route": "B2"}), encoding="utf-8")
+            _printed(install.change_site_settings, state, world_records="on", app_links=fingerprint)
+            runtime = json.loads((state / "operator.json").read_text())
+            self.assertEqual(json.loads(runtime[install.APP_LINKS]), [fingerprint.upper()])
+            self.assertEqual(runtime[install.WORLD_RECORD_REFRESH], "true")
+            self.assertEqual((state / "api.env").read_text(), "", "B2 has no Docker environment file")
+            _printed(install.change_site_settings, state, app_links="none")
+            self.assertNotIn(install.APP_LINKS, json.loads((state / "operator.json").read_text()))
+
     def test_device_server_data_is_separate_and_remembered(self):
         with tempfile.TemporaryDirectory(prefix="mk8dx clients ") as temp:
             root = Path(temp) / "live"

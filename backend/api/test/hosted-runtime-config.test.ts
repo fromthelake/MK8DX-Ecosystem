@@ -115,6 +115,28 @@ describe("passwordless hosted runtime configuration", () => {
     }
   });
 
+  it("keeps the World Records import off unless the operator opts in", () => {
+    expect(loadPasswordlessHostedRuntimeConfig(environment()).worldRecordRefresh).toBeUndefined();
+    expect(loadPasswordlessHostedRuntimeConfig(environment({ MK8DX_HOSTED_WORLD_RECORD_REFRESH: "false" }))
+      .worldRecordRefresh).toBeUndefined();
+    expect(loadPasswordlessHostedRuntimeConfig(environment({ MK8DX_HOSTED_WORLD_RECORD_REFRESH: "true" }))
+      .worldRecordRefresh).toBe(true);
+    for (const value of ["", "yes", "TRUE"]) {
+      expect(() => loadPasswordlessHostedRuntimeConfig(environment({ MK8DX_HOSTED_WORLD_RECORD_REFRESH: value })))
+        .toThrow(HostedRuntimeConfigurationError);
+    }
+    expect(() => loadPasswordlessHostedRuntimeConfig(environment({
+      MK8DX_OFFLINE_LAN: "true",
+      MK8DX_HOSTED_AUTH_BASE_URL: "https://192.168.7.20",
+      MK8DX_HOSTED_AUTH_TRUSTED_ORIGINS_JSON: JSON.stringify(["https://192.168.7.20"]),
+      MK8DX_HOSTED_SMTP_HOST: "",
+      MK8DX_HOSTED_SMTP_USERNAME: "",
+      MK8DX_HOSTED_SMTP_PASSWORD: "",
+      MK8DX_HOSTED_SMTP_FROM_ADDRESS: "",
+      MK8DX_HOSTED_WORLD_RECORD_REFRESH: "true",
+    }))).toThrow("offline LAN cannot import World Records");
+  });
+
   it("keeps offline LAN on one private HTTPS IP without SMTP or Web Push", () => {
     const offline = environment({
       MK8DX_OFFLINE_LAN: "true",

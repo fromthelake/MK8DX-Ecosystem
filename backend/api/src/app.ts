@@ -13,6 +13,7 @@ import {
   type SocialPreviewDependencies,
 } from "./runtime/social-preview.js";
 import {
+  PRODUCT_ICON_ROUTE,
   STATIC_WEB_SECURITY_HEADERS,
   type StaticWebFile,
 } from "./runtime/static-web.js";
@@ -936,14 +937,19 @@ export async function buildApp(
     }
   }
 
+  // An installation's own product icon (operator profile) is one more static
+  // file; the page learns its path from the public client config.
+  const productIcon = dependencies.staticWeb?.files.has(PRODUCT_ICON_ROUTE) === true
+    ? PRODUCT_ICON_ROUTE : undefined;
   if (dependencies.publicBundle !== undefined) {
     await registerPublicBundleRoutes(app, dependencies.publicBundle.root,
-      dependencies.publicBundle.origin, dependencies.embeddedAuth?.offlineLan === true);
+      dependencies.publicBundle.origin, dependencies.embeddedAuth?.offlineLan === true,
+      productIcon);
   } else if (dependencies.staticWeb !== undefined) {
     // The root-mounted (Passenger) composition serves the web without a
     // public bundle; the page still reads /client-config.json on every load.
     registerPublicClientConfigRoute(app, dependencies.staticWeb.origin,
-      dependencies.embeddedAuth?.offlineLan === true);
+      dependencies.embeddedAuth?.offlineLan === true, productIcon);
   }
 
   if (dependencies.embeddedAuth !== undefined) {

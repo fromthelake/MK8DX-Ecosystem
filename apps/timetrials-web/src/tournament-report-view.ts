@@ -267,6 +267,7 @@ export function mountTournamentReport(root: HTMLElement, tournamentId: string): 
         groupNames: [...groupIds.keys()],
         playerNames: [...playerIds.keys()],
         generatedAt: now,
+        ...(globalThis.location?.origin === undefined ? {} : { siteOrigin: globalThis.location.origin }),
       });
       const blob = new Blob([file], { type: "text/markdown;charset=utf-8" });
       const href = URL.createObjectURL(blob);

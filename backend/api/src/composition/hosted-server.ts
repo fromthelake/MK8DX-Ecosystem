@@ -20,7 +20,7 @@ import {
   readAppDownloadLinkConfig,
   type AppDownloadLinks,
 } from "../runtime/app-download-links.js";
-import { loadStaticWebFiles } from "../runtime/static-web.js";
+import { loadStaticWebFiles, type StaticWebOptions } from "../runtime/static-web.js";
 import { readAbuseBudgetSettings } from "../security/abuse-budgets.js";
 
 const allowedHosts = new Set(["127.0.0.1", "::1", "0.0.0.0"]);
@@ -61,6 +61,40 @@ export function loadHostedServerConfig(
   return { host: host as HostedServerConfig["host"], port };
 }
 
+/**
+ * The installation's own web branding from the operator profile: a product
+ * icon file and the Android App Link certificate fingerprints. Both are
+ * optional; without them the committed public defaults are served. They only
+ * apply where this process serves the website (MK8DX_HOSTED_STATIC_WEB_ROOT).
+ */
+export function loadStaticWebOptions(environment: HostedRuntimeEnvironment): StaticWebOptions {
+  const icon = environment["MK8DX_HOSTED_PRODUCT_ICON_FILE"];
+  const appLinks = environment["MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON"];
+  const configured = (icon !== undefined && icon.length > 0) ||
+    (appLinks !== undefined && appLinks.length > 0);
+  const staticWebRoot = environment["MK8DX_HOSTED_STATIC_WEB_ROOT"];
+  if (configured && (staticWebRoot === undefined || staticWebRoot.length === 0)) {
+    throw new HostedServerConfigurationError(
+      "the product icon and Android App Links need MK8DX_HOSTED_STATIC_WEB_ROOT",
+    );
+  }
+  let fingerprints: readonly string[] | undefined;
+  if (appLinks !== undefined && appLinks.length > 0) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(appLinks); } catch { parsed = null; }
+    if (!Array.isArray(parsed) || !parsed.every((value) => typeof value === "string")) {
+      throw new HostedServerConfigurationError(
+        "MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON must be a JSON array of fingerprints",
+      );
+    }
+    fingerprints = parsed as string[];
+  }
+  return {
+    ...(icon === undefined || icon.length === 0 ? {} : { productIconFile: icon }),
+    ...(fingerprints === undefined ? {} : { androidAppLinkFingerprints: fingerprints }),
+  };
+}
+
 export type PasswordlessHostedServer = Readonly<{
   address: string;
   runtime: PasswordlessHostedRuntime;
@@ -73,6 +107,7 @@ export async function startPasswordlessHostedServer(
 ): Promise<PasswordlessHostedServer> {
   const runtimeConfig = loadPasswordlessHostedRuntimeConfig(environment);
   const serverConfig = loadHostedServerConfig(environment);
+  const staticWebOptions = loadStaticWebOptions(environment);
   const staticWebRoot = environment["MK8DX_HOSTED_STATIC_WEB_ROOT"];
   const gameAssetRoot = environment["MK8DX_HOSTED_GAME_ASSET_ROOT"];
   // Optional: when configured, the owner's private app builds are offered to
@@ -109,7 +144,7 @@ export async function startPasswordlessHostedServer(
     // same-origin; loading fails closed when the configured root is invalid.
     ...(staticWebRoot === undefined || staticWebRoot.length === 0
       ? {}
-      : { staticWeb: { files: await loadStaticWebFiles(staticWebRoot),
+      : { staticWeb: { files: await loadStaticWebFiles(staticWebRoot, staticWebOptions),
                        origin: runtimeConfig.authentication.baseUrl } }),
     ...(environment["MK8DX_HOSTED_PUBLIC_BUNDLE_ROOT"]
       ? { publicBundle: { root: environment["MK8DX_HOSTED_PUBLIC_BUNDLE_ROOT"],

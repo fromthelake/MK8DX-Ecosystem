@@ -52,6 +52,13 @@ describe("the fragment around it", () => {
     expect(lines[2]).toBe("<!-- Toernooi 13 - - finale · MK8DX WordPress export (mk8dx.example) -->");
   });
 
+  it("names the installation's own site, and only a plain host", () => {
+    expect(wordpressBlock("TN", [], "tt.example.org").split(String.fromCharCode(10))[2])
+      .toBe("<!-- TN · MK8DX WordPress export (tt.example.org) -->");
+    expect(wordpressBlock("TN", [], "x --><script>").split(String.fromCharCode(10))[2])
+      .toBe("<!-- TN · MK8DX WordPress export (mk8dx.example) -->");
+  });
+
   it("is named after the night", () => {
     expect(wordpressFileName("Toernooi 13")).toBe("toernooi-13-wordpress.html");
     expect(wordpressFileName("TN12 ‘WaLuigi Forever’")).toBe("tn12-waluigi-forever-wordpress.html");

@@ -280,6 +280,7 @@ import { MysqlPlayerEngagementRepository } from "../social/mysql-player-engageme
 import { PlayerEngagementService } from "../social/player-engagement-service.js";
 import { SocialGroupService } from "../social/social-group-service.js";
 import { MysqlWorldRecordRepository } from "../world-records/mysql-world-record-repository.js";
+import { WorldRecordService } from "../world-records/world-record-service.js";
 import { MysqlWebManualSessionRepository } from
   "../timetrials/mysql-web-manual-session-repository.js";
 import { TimeTrialRevisionReadService } from "../timetrials/revision-read-service.js";
@@ -395,6 +396,17 @@ export type HostedApiCoreRuntimeConfig = Readonly<{
   tournamentKeys: ProtectedValueKeyMaterial;
   tournamentDecryptionKeys: ProtectedValueDecryptionKeyring;
 }>;
+
+/** One bounded HTML fetch of a public MKWRS page; no redirects, no credentials. */
+async function fetchWorldRecordPage(url: string): Promise<string> {
+  const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(20_000) });
+  if (!response.ok || !/^text\/html(?:;|$)/i.test(response.headers.get("content-type") ?? "")) {
+    throw new Error("mkwrs fetch failed");
+  }
+  const body = await response.text();
+  if (body.length > 5_000_000) { throw new Error("mkwrs response too large"); }
+  return body;
+}
 
 function required(environment: LocalRuntimeEnvironment, name: string): string {
   const value = environment[name];
@@ -632,6 +644,12 @@ export type LocalApiRuntimeRoutePolicies = Readonly<{
   webPush?: WebPushConfiguration;
   /** H1: installation and per-target budgets; the defaults apply without it. */
   abuseBudgets?: AbuseBudgetSettings;
+  /**
+   * Opt-in daily World Records import from the public MKWRS pages
+   * (MK8DX_HOSTED_WORLD_RECORD_REFRESH). Off by default: the installed
+   * reference snapshot then changes only through the reviewed install step.
+   */
+  worldRecordRefresh?: boolean;
 }>;
 
 export type EmbeddedAuthenticationRuntimePolicy = Readonly<{
@@ -1192,8 +1210,26 @@ async function createMysqlApiRuntime(
       clock.nowMs,
     );
     // Reference updates are an explicit reviewed install operation.
-    // Ordinary startup never fetches or replaces the installed snapshot.
-    const worldRecordService = new MysqlWorldRecordRepository(pool);
+    // Ordinary startup never fetches or replaces the installed snapshot,
+    // unless the operator opted in to the daily import (never on offline LAN).
+    const worldRecordRepository = new MysqlWorldRecordRepository(pool);
+    const worldRecordRefresh = routePolicies.worldRecordRefresh === true &&
+      !(authentication.kind === "embedded" && authentication.policy.offlineLan === true);
+    const worldRecordService = worldRecordRefresh
+      ? new WorldRecordService(worldRecordRepository, fetchWorldRecordPage, clock.nowMs)
+      : worldRecordRepository;
+    // Daily and fail-closed: parser/import failures leave the last complete
+    // snapshot. Scheduling starts only after app composition has completed.
+    const refreshWorldRecords = (): void => {
+      if (!(worldRecordService instanceof WorldRecordService)) { return; }
+      void worldRecordService.refreshIfDue().catch((error: unknown) => {
+        routePolicies.operationalLog?.log({
+          event: "world_record_refresh_failed",
+          category: "lifecycle",
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+      });
+    };
     // Accepting a pending contribution writes a race result, attaches it to a
     // group, revises the Tournament and closes the pending record. Those live
     // behind three repositories, so they are rebuilt against one connection and
@@ -1824,6 +1860,13 @@ async function createMysqlApiRuntime(
       });
     }, 15 * 60 * 1_000);
     ephemeralScanTestCleanup.unref();
+    // Give the listener time to become usable before the first external fetch
+    // and database check. The hourly due-check still permits only one import
+    // per 24 hours.
+    const worldRecordStartupTimer = worldRecordRefresh ? setTimeout(refreshWorldRecords, 60_000) : null;
+    worldRecordStartupTimer?.unref();
+    const worldRecordTimer = worldRecordRefresh ? setInterval(refreshWorldRecords, 3_600_000) : null;
+    worldRecordTimer?.unref();
     // ADR-0222: a night's sign-up also closes on its first read after the time; this sweep makes
     // sure the draw and its notifications do not wait for a visitor. Closing is idempotent.
     const closeDueSignups = (): void => {
@@ -1996,6 +2039,8 @@ async function createMysqlApiRuntime(
         if (closed) { return; }
         closed = true;
         clearInterval(ephemeralScanTestCleanup);
+        if (worldRecordStartupTimer !== null) { clearTimeout(worldRecordStartupTimer); }
+        if (worldRecordTimer !== null) { clearInterval(worldRecordTimer); }
         clearTimeout(notificationStartupTimer);
         clearInterval(signupCloseTimer);
         clearInterval(evidenceRetentionTimer);

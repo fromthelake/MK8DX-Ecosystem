@@ -423,6 +423,13 @@ export function loadPasswordlessHostedRuntimeConfig(
       throw new HostedRuntimeConfigurationError("offline LAN requires an exact private-IP HTTPS origin and no external delivery");
     }
   }
+  // Opt-in daily World Records import from the public MKWRS pages; off unless
+  // the operator profile sets it, and never on the isolated offline LAN route.
+  const worldRecordRefresh = environment["MK8DX_HOSTED_WORLD_RECORD_REFRESH"] === undefined
+    ? false : boolean(environment, "MK8DX_HOSTED_WORLD_RECORD_REFRESH");
+  if (worldRecordRefresh && offlineLan) {
+    throw new HostedRuntimeConfigurationError("offline LAN cannot import World Records");
+  }
   if (environment["MK8DX_LOCAL_DEMO"] !== undefined &&
       environment["MK8DX_LOCAL_DEMO"] !== "true") {
     throw new HostedRuntimeConfigurationError("MK8DX_LOCAL_DEMO is invalid");
@@ -450,6 +457,7 @@ export function loadPasswordlessHostedRuntimeConfig(
   }
   return {
     ...(offlineLan ? { offlineLan: true } : {}),
+    ...(worldRecordRefresh ? { worldRecordRefresh: true } : {}),
     core: {
       mysql,
       schema9CatalogPath,

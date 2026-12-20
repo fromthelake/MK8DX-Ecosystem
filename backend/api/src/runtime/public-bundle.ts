@@ -18,6 +18,7 @@ export class PublicBundleError extends Error {}
 /** A closed startup inventory; no URL is ever interpreted as a filesystem path. */
 export async function registerPublicBundleRoutes(
   app: FastifyInstance, bundleRoot: string, origin: string, offlineLan = false,
+  productIcon?: string,
 ): Promise<void> {
   if (!isAbsolute(bundleRoot)) throw new PublicBundleError("public bundle root must be absolute");
   const root = await realpath(bundleRoot);
@@ -65,7 +66,7 @@ export async function registerPublicBundleRoutes(
       return reply.type(file.type).send(createReadStream(file.path));
     });
   }
-  registerPublicClientConfigRoute(app, origin, offlineLan);
+  registerPublicClientConfigRoute(app, origin, offlineLan, productIcon);
 }
 
 /**
@@ -73,14 +74,16 @@ export async function registerPublicBundleRoutes(
  * (`PUBLIC_CLIENT_CONFIG_PATH` in apps/timetrials-web). Every composition that
  * serves the web registers it through this one function, so the bundle routes
  * and the root-mounted (Passenger) static web cannot drift apart. It carries
- * the configured public origin only; never a secret.
+ * the configured public origin and, when the installation serves its own
+ * product icon, that icon's same-origin path; never a secret.
  */
 export function registerPublicClientConfigRoute(
-  app: FastifyInstance, origin: string, offlineLan = false,
+  app: FastifyInstance, origin: string, offlineLan = false, productIcon?: string,
 ): void {
   app.get("/client-config.json", async (_request, reply) => {
     reply.header("cache-control", "no-store");
     return reply.send({ schemaVersion: "mk8dx.public-client.v1", websiteOrigin: origin,
-      ...(offlineLan ? { authenticationMode: "offline-invitation" } : {}) });
+      ...(offlineLan ? { authenticationMode: "offline-invitation" } : {}),
+      ...(productIcon === undefined ? {} : { productIcon }) });
   });
 }

@@ -342,6 +342,73 @@ def change_smtp(state):
     print(t("SMTP configuration saved privately. Run apply to recreate API/Web without resetting data."))
 
 
+WORLD_RECORD_REFRESH = "MK8DX_HOSTED_WORLD_RECORD_REFRESH"
+APP_LINKS = "MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON"
+FINGERPRINT = re.compile(r"^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$")
+
+
+def app_link_fingerprints(value):
+    """'none' or 1-4 comma-separated SHA-256 certificate fingerprints (AB:CD:..., as keytool prints them)."""
+    if value.strip().lower() == "none":
+        return []
+    fingerprints = [part.strip().upper() for part in value.split(",") if part.strip()]
+    if not 1 <= len(fingerprints) <= 4 or len(set(fingerprints)) != len(fingerprints) or \
+            not all(FINGERPRINT.match(part) for part in fingerprints):
+        raise ValueError("Give 1-4 SHA-256 signing certificate fingerprints like AB:CD:...:EF, or 'none'")
+    return fingerprints
+
+
+def change_site_settings(state, world_records=None, app_links=None):
+    """Optional site settings in the operator profile; unset means the public default (both off).
+
+    world_records: "on" lets the API import the World Records from the public MKWRS pages once a day;
+    "off" (default) keeps the reviewed reference snapshot. Not on the offline LAN route.
+    app_links: Android App Link certificate fingerprints, or "none". Applies where the API serves the
+    website itself (A3, B2); Docker routes serve the committed file from the gateway image.
+    """
+    state = safe_state_dir(state, existing=True)
+    if world_records is None and app_links is None:
+        raise ValueError("Choose --world-records on|off and/or --android-app-links FINGERPRINTS|none")
+    profile = json.loads((state / PROFILE).read_text(encoding="utf-8"))
+    route = profile["route"]
+    native = route in ("A3", "B2")
+    names = [PROFILE, "operator.json"] + ([] if native else ["api.env"])
+    paths = [state / name for name in names]
+    operator = json.loads(paths[1].read_text(encoding="utf-8"))
+    api = None if native else read_dotenv(paths[2])
+    updates = {}
+    settings = dict(profile.get("siteSettings") or {})
+    if world_records is not None:
+        if world_records not in ("on", "off"):
+            raise ValueError("--world-records is on or off")
+        if world_records == "on" and route == "A2_OFFLINE":
+            raise ValueError("The offline LAN route makes no internet requests; World Records stay as installed")
+        settings["worldRecordRefresh"] = world_records == "on"
+        updates[WORLD_RECORD_REFRESH] = "true" if world_records == "on" else None
+    if app_links is not None:
+        fingerprints = app_link_fingerprints(app_links)
+        if fingerprints and not native:
+            raise ValueError("Android App Links are configurable on A3 and B2, where the API serves the website; "
+                             "Docker routes serve the committed assetlinks.json")
+        settings["androidAppLinkSha256"] = fingerprints
+        updates[APP_LINKS] = json.dumps(fingerprints) if fingerprints else None
+    for name, value in updates.items():
+        for target in (operator,) if api is None else (operator, api):
+            if value is None:
+                target.pop(name, None)
+            else:
+                target[name] = value
+    profile["siteSettings"] = {key: value for key, value in settings.items() if value}
+    if not profile["siteSettings"]:
+        del profile["siteSettings"]
+    new = [json.dumps(profile, indent=2).encode() + b"\n", json.dumps(operator, indent=2).encode() + b"\n"]
+    if api is not None:
+        new.append("".join(dotenv(api)).encode())
+    replace_group(paths, new)
+    print("Site settings saved. " + ("B2: run passenger-config, then restart the Node.js app. A3: restart MK8DX."
+                                     if native else "Run apply to recreate the API without resetting data."))
+
+
 def change_admin_email(state, email):
     if not email or "@" not in email or " " in email or "\n" in email:
         raise ValueError(t("Enter one valid-looking admin email"))
@@ -1109,7 +1176,7 @@ def operate(state, action, backup_output=None, user_account_id=None, force_ca_ro
 def main():
     utf8_output()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "wizard", "adopt", "status", "change-origin", "change-lan-address", "change-smtp", "set-admin-email", "setup", "start", "stop", "serve", "maintenance", "maintain-ca", "check", "check-database", "apply", "admin", "step-up-link", "host-unlock", "upgrade", "update-package", "backup", "verify-backup", "restore-new", "restore-local", "restore-wizard", "passenger-config", "database-accounts",
+    parser.add_argument("action", choices=["init", "wizard", "adopt", "status", "change-origin", "change-lan-address", "change-smtp", "set-admin-email", "setup", "start", "stop", "serve", "maintenance", "maintain-ca", "check", "check-database", "apply", "admin", "step-up-link", "host-unlock", "upgrade", "update-package", "backup", "verify-backup", "restore-new", "restore-local", "restore-wizard", "passenger-config", "database-accounts", "site-settings",
                                            "backup-run", "backup-schedule", "backup-unschedule", "backup-new-code", "backup-status",
                                            "backup-latest", "backup-open"])
     parser.add_argument("--state-dir", type=Path, required=True)
@@ -1121,6 +1188,10 @@ def main():
     parser.add_argument("--smtp-password-file", type=Path)
     parser.add_argument("--smtp-from")
     parser.add_argument("--origin", help="New exact external origin for change-origin")
+    parser.add_argument("--world-records", choices=["on", "off"],
+                        help="site-settings: daily World Records import from the public MKWRS pages (default off)")
+    parser.add_argument("--android-app-links", metavar="SHA256[,SHA256]|none",
+                        help="site-settings (A3, B2): signing certificate fingerprints of your own Android build")
     parser.add_argument("--admin-email", help="Email you will verify before the one-time administrator step; "
                         "step-up-link: the account to confirm (default: the installation's administrator)")
     parser.add_argument("--user-account-id", help="Existing offline administrator for host-unlock; omit during first bootstrap")
@@ -1159,6 +1230,9 @@ def main():
         raise SystemExit(scheduled_backup.command(args.action, args))
     if args.force_ca_rotation and args.action != "maintain-ca":
         raise ValueError(t("--force-ca-rotation applies only to maintain-ca"))
+    if args.action == "site-settings":
+        change_site_settings(args.state_dir, args.world_records, args.android_app_links)
+        return
     if args.action == "restore-local":
         from native_install import restore_local
         if not args.backup_input: raise SystemExit("Restore needs --backup-input")

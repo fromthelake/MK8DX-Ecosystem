@@ -38,6 +38,8 @@ export type PasswordlessHostedRuntimeConfig = Readonly<{
   gameAssets?: LocalApiRuntimeRoutePolicies["gameAssets"];
   appDownloads?: LocalApiRuntimeRoutePolicies["appDownloads"];
   abuseBudgets?: LocalApiRuntimeRoutePolicies["abuseBudgets"];
+  /** MK8DX_HOSTED_WORLD_RECORD_REFRESH: opt-in daily MKWRS import (default off). */
+  worldRecordRefresh?: boolean;
 }>;
 
 export type PasswordlessHostedRuntime = LocalApiRuntime;
@@ -93,6 +95,7 @@ export async function createPasswordlessHostedRuntime(
           ? {}
           : { appDownloads: config.appDownloads }),
         ...(config.abuseBudgets === undefined ? {} : { abuseBudgets: config.abuseBudgets }),
+        ...(config.worldRecordRefresh === true ? { worldRecordRefresh: true } : {}),
         ...(config.gameAssets === undefined
           ? {}
           : { gameAssets: config.gameAssets }),

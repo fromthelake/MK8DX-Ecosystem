@@ -135,7 +135,7 @@
    "key": "'{0}' is not one of the choices above.",
    "nl": "'{0}' is geen van de keuzes hierboven.",
    "places": [
-    "install.py:1205"
+    "install.py:1279"
    ]
   },
   {
@@ -166,7 +166,7 @@
    "key": "--force-ca-rotation applies only to maintain-ca",
    "nl": "--force-ca-rotation geldt alleen voor maintain-ca",
    "places": [
-    "install.py:1161"
+    "install.py:1232"
    ]
   },
   {
@@ -194,21 +194,21 @@
    "key": "A2 offline is not yet qualified for general use (fail-closed until its acceptance passes). Only a disposable QA host may continue with --qa-offline-candidate",
    "nl": "A2 offline is nog niet vrijgegeven voor algemeen gebruik (blijft geblokkeerd tot de acceptatietest slaagt). Alleen een wegwerp-QA-host mag doorgaan met --qa-offline-candidate",
    "places": [
-    "install.py:942"
+    "install.py:1009"
    ]
   },
   {
    "key": "A2 offline is not yet qualified for general use; a QA host passes --qa-offline-candidate",
    "nl": "A2 offline is nog niet vrijgegeven voor algemeen gebruik; een QA-host geeft --qa-offline-candidate mee",
    "places": [
-    "install.py:418"
+    "install.py:485"
    ]
   },
   {
    "key": "A2 offline needs this Windows computer to keep one private IPv4 address on your home network.",
    "nl": "A2 offline heeft nodig dat deze Windows-computer één vast privé IPv4-adres in je thuisnetwerk houdt.",
    "places": [
-    "install.py:1278"
+    "install.py:1352"
    ]
   },
   {
@@ -258,7 +258,7 @@
    "key": "Address unchanged.",
    "nl": "Adres ongewijzigd.",
    "places": [
-    "install.py:431"
+    "install.py:498"
    ]
   },
   {
@@ -280,14 +280,14 @@
    "key": "An offline LAN installation sends no e-mail and asks for no e-mail confirmation",
    "nl": "Een offline LAN-installatie verstuurt geen e-mail en vraagt geen e-mailbevestiging",
    "places": [
-    "install.py:931"
+    "install.py:998"
    ]
   },
   {
    "key": "Applying database updates of the new version",
    "nl": "Database-updates van de nieuwe versie uitvoeren",
    "places": [
-    "install.py:1048"
+    "install.py:1115"
    ]
   },
   {
@@ -301,7 +301,7 @@
    "key": "Authorized sender email address: ",
    "nl": "Geautoriseerd e-mailadres van de afzender: ",
    "places": [
-    "install.py:1293"
+    "install.py:1367"
    ]
   },
   {
@@ -436,7 +436,7 @@
    "key": "CA maintenance applies only to offline LAN",
    "nl": "CA-onderhoud geldt alleen voor offline LAN",
    "places": [
-    "install.py:954"
+    "install.py:1021"
    ]
   },
   {
@@ -734,7 +734,7 @@
    "key": "Enter one valid-looking admin email",
    "nl": "Vul één geldig e-mailadres voor de beheerder in",
    "places": [
-    "install.py:347"
+    "install.py:414"
    ]
   },
   {
@@ -911,28 +911,28 @@
    "key": "Home or club network with your own mail server (advanced; for most homes and clubs use the mk8dx-a2 package, which needs no mail server)",
    "nl": "Thuis- of clubnetwerk met je eigen mailserver (geavanceerd; voor de meeste huishoudens en clubs gebruik je het pakket mk8dx-a2, dat geen mailserver nodig heeft)",
    "places": [
-    "install.py:441"
+    "install.py:508"
    ]
   },
   {
    "key": "Home or club network without internet (the mk8dx-a2 package opens this setup in your browser)",
    "nl": "Thuis- of clubnetwerk zonder internet (het pakket mk8dx-a2 opent deze installatie in je browser)",
    "places": [
-    "install.py:443"
+    "install.py:510"
    ]
   },
   {
    "key": "Host page (only on this computer): {0}",
    "nl": "Hostpagina (alleen op deze computer): {0}",
    "places": [
-    "install.py:1074"
+    "install.py:1141"
    ]
   },
   {
    "key": "Host unlock applies only to the offline LAN route",
    "nl": "Het ontgrendelen van de hostpagina geldt alleen voor de offline LAN-route",
    "places": [
-    "install.py:987"
+    "install.py:1054"
    ]
   },
   {
@@ -1010,7 +1010,7 @@
    "key": "Installation step stopped: {0}",
    "nl": "Installatiestap gestopt: {0}",
    "places": [
-    "install.py:1464"
+    "install.py:1538"
    ]
   },
   {
@@ -1046,7 +1046,7 @@
    "key": "Invalid offline leaf maintenance target",
    "nl": "Ongeldig onderhoudsdoel voor het offline servercertificaat",
    "places": [
-    "install.py:550"
+    "install.py:617"
    ]
   },
   {
@@ -1081,14 +1081,14 @@
    "key": "LAN bind address saved; run apply to restart the gateway on that interface. Update client name mappings too.",
    "nl": "LAN-bindadres opgeslagen; voer apply uit om de gateway op die interface te herstarten. Werk ook de naamkoppelingen van de clients bij.",
    "places": [
-    "install.py:373"
+    "install.py:440"
    ]
   },
   {
    "key": "LAN firewall rule (Private profile, 80/443): {0}",
    "nl": "LAN-firewallregel (profiel Particulier, 80/443): {0}",
    "places": [
-    "install.py:1072"
+    "install.py:1139"
    ]
   },
   {
@@ -1158,7 +1158,7 @@
    "key": "Local mail inbox: {0}",
    "nl": "Lokale mailinbox: {0}",
    "places": [
-    "install.py:1457"
+    "install.py:1531"
    ]
   },
   {
@@ -1480,22 +1480,22 @@
    "key": "Moved to the new address.",
    "nl": "Verhuisd naar het nieuwe adres.",
    "places": [
-    "install.py:431"
+    "install.py:498"
    ]
   },
   {
    "key": "Name the account with --admin-email <sign-in address>",
    "nl": "Geef het account op met --admin-email <inlogadres>",
    "places": [
-    "install.py:934"
+    "install.py:1001"
    ]
   },
   {
    "key": "Network: {0}",
    "nl": "Netwerk: {0}",
    "places": [
-    "install.py:426",
-    "install.py:1073"
+    "install.py:493",
+    "install.py:1140"
    ]
   },
   {
@@ -1546,7 +1546,7 @@
    "key": "No admin email recorded; use --admin-email when initializing or configure it first",
    "nl": "Geen e-mailadres van de beheerder vastgelegd; gebruik --admin-email bij het initialiseren of stel het eerst in",
    "places": [
-    "install.py:1100"
+    "install.py:1167"
    ]
   },
   {
@@ -1597,21 +1597,21 @@
    "key": "Offline CA rotation date lacks a timezone",
    "nl": "De vernieuwingsdatum van de offline CA mist een tijdzone",
    "places": [
-    "install.py:960"
+    "install.py:1027"
    ]
   },
   {
    "key": "Offline CA signer and served leaf rotated; HTTPS verified",
    "nl": "Ondertekeningscertificaat van de offline CA en uitgeleverd servercertificaat vernieuwd; HTTPS gecontroleerd",
    "places": [
-    "install.py:983"
+    "install.py:1050"
    ]
   },
   {
    "key": "Offline CA signer is not due for rotation",
    "nl": "Het ondertekeningscertificaat van de offline CA hoeft nog niet vernieuwd te worden",
    "places": [
-    "install.py:962"
+    "install.py:1029"
    ]
   },
   {
@@ -1647,14 +1647,14 @@
    "key": "Offline gateway readiness did not return 200",
    "nl": "De gereedheidscontrole van de offline gateway gaf geen 200 terug",
    "places": [
-    "install.py:571"
+    "install.py:638"
    ]
   },
   {
    "key": "Offline gateway still serves an old or unexpected certificate chain",
    "nl": "De offline gateway levert nog een oude of onverwachte certificaatketen uit",
    "places": [
-    "install.py:581"
+    "install.py:648"
    ]
   },
   {
@@ -1668,7 +1668,7 @@
    "key": "Only a host package can update an installation",
    "nl": "Alleen een hostpakket kan een installatie bijwerken",
    "places": [
-    "install.py:666"
+    "install.py:733"
    ]
   },
   {
@@ -1696,7 +1696,7 @@
    "key": "Open on this computer: {0}",
    "nl": "Open op deze computer: {0}",
    "places": [
-    "install.py:1089"
+    "install.py:1156"
    ]
   },
   {
@@ -1749,14 +1749,14 @@
    "key": "Package update applies to A2 offline; other routes use upgrade",
    "nl": "De pakketupdate geldt voor A2 offline; andere routes gebruiken upgrade",
    "places": [
-    "install.py:1029"
+    "install.py:1096"
    ]
   },
   {
    "key": "Package update requires --backup-output naming the verified backup made just before",
    "nl": "De pakketupdate vereist --backup-output met de gecontroleerde back-up die vlak ervoor is gemaakt",
    "places": [
-    "install.py:1031"
+    "install.py:1098"
    ]
   },
   {
@@ -1791,14 +1791,14 @@
    "key": "Phones and other PCs first open: {0}",
    "nl": "Telefoons en andere pc's openen eerst: {0}",
    "places": [
-    "install.py:1075"
+    "install.py:1142"
    ]
   },
   {
    "key": "Phones and other PCs open {0} and sign in again; paired apps pair again.",
    "nl": "Telefoons en andere pc's openen {0} en loggen opnieuw in; gekoppelde apps koppel je opnieuw.",
    "places": [
-    "install.py:432"
+    "install.py:499"
    ]
   },
   {
@@ -1926,7 +1926,7 @@
     "start-mk8dx.ps1:29",
     "start-mk8dx.sh:114",
     "Start-MK8DX-No-Docker.cmd:29",
-    "install.py:1454"
+    "install.py:1528"
    ]
   },
   {
@@ -1947,7 +1947,7 @@
    "key": "Private website name [mk8dx.home.arpa]: ",
    "nl": "Private websitenaam [mk8dx.home.arpa]: ",
    "places": [
-    "install.py:1284"
+    "install.py:1358"
    ]
   },
   {
@@ -2003,21 +2003,21 @@
    "key": "Public website host name (without https://): ",
    "nl": "Openbare hostnaam van de website (zonder https://): ",
    "places": [
-    "install.py:1287"
+    "install.py:1361"
    ]
   },
   {
    "key": "Public website on shared hosting with Node.js and MariaDB",
    "nl": "Openbare website op gedeelde hosting met Node.js en MariaDB",
    "places": [
-    "install.py:446"
+    "install.py:513"
    ]
   },
   {
    "key": "Public website on your own server (a VPS with Docker, your own domain and a mail provider)",
    "nl": "Openbare website op je eigen server (een VPS met Docker, je eigen domein en een mailprovider)",
    "places": [
-    "install.py:444"
+    "install.py:511"
    ]
   },
   {
@@ -2177,7 +2177,7 @@
    "key": "SMTP implicit-TLS port [465]: ",
    "nl": "SMTP-poort met impliciete TLS [465]: ",
    "places": [
-    "install.py:1291",
+    "install.py:1365",
     "native_install.py:192"
    ]
   },
@@ -2185,7 +2185,7 @@
    "key": "SMTP login (not your MK8DX admin account): ",
    "nl": "SMTP-login (niet je MK8DX-beheerdersaccount): ",
    "places": [
-    "install.py:1292"
+    "install.py:1366"
    ]
   },
   {
@@ -2206,7 +2206,7 @@
    "key": "SMTP password (hidden): ",
    "nl": "SMTP-wachtwoord (verborgen): ",
    "places": [
-    "install.py:1294"
+    "install.py:1368"
    ]
   },
   {
@@ -2220,7 +2220,7 @@
    "key": "SMTP server name supplied by your mail provider: ",
    "nl": "SMTP-servernaam van je mailprovider: ",
    "places": [
-    "install.py:1290"
+    "install.py:1364"
    ]
   },
   {
@@ -2242,7 +2242,7 @@
    "key": "Saved profile and Compose path/project disagree",
    "nl": "Opgeslagen profiel en Compose-pad/-project komen niet overeen",
    "places": [
-    "install.py:473"
+    "install.py:540"
    ]
   },
   {
@@ -2328,14 +2328,14 @@
    "key": "Setup cancelled before a choice was made; nothing was created.",
    "nl": "Installatie geannuleerd voordat er een keuze was gemaakt; er is niets aangemaakt.",
    "places": [
-    "install.py:1203"
+    "install.py:1277"
    ]
   },
   {
    "key": "Setup cancelled. Start the same file again to continue.",
    "nl": "Installatie geannuleerd. Start hetzelfde bestand opnieuw om verder te gaan.",
    "places": [
-    "install.py:1466"
+    "install.py:1540"
    ]
   },
   {
@@ -2386,7 +2386,7 @@
    "key": "Sign-in mail: MK8DX sends it through your mail provider over TLS on port 465 (implicit TLS). A provider that only offers STARTTLS on port 587 does not work yet. The password is not shown while you type.",
    "nl": "Inlogmail: MK8DX verstuurt die via je mailprovider over TLS op poort 465 (impliciete TLS). Een provider die alleen STARTTLS op poort 587 aanbiedt, werkt nog niet. Het wachtwoord is niet zichtbaar terwijl je typt.",
    "places": [
-    "install.py:1288",
+    "install.py:1362",
     "native_install.py:189"
    ]
   },
@@ -2427,7 +2427,7 @@
    "key": "Starting the new version",
    "nl": "De nieuwe versie starten",
    "places": [
-    "install.py:1051"
+    "install.py:1118"
    ]
   },
   {
@@ -2465,7 +2465,7 @@
    "key": "Target email saved. First sign in and verify it, then run the separate admin action.",
    "nl": "Doel-e-mailadres opgeslagen. Log eerst in en bevestig het, voer daarna de aparte beheerdersactie uit.",
    "places": [
-    "install.py:352"
+    "install.py:419"
    ]
   },
   {
@@ -2486,7 +2486,7 @@
    "key": "That does not look like one email address; try again.",
    "nl": "Dat lijkt niet op één e-mailadres; probeer het opnieuw.",
    "places": [
-    "install.py:1301",
+    "install.py:1375",
     "native_install.py:199"
    ]
   },
@@ -2532,8 +2532,8 @@
    "key": "The address {0} is not active on this computer; reconnect it or use change-lan-address",
    "nl": "Het adres {0} is niet actief op deze computer; verbind het opnieuw of gebruik change-lan-address",
    "places": [
-    "install.py:714",
-    "install.py:762"
+    "install.py:781",
+    "install.py:829"
    ]
   },
   {
@@ -2547,7 +2547,7 @@
    "key": "The firewall rule was not created (the Windows permission prompt was declined or failed). Phones and other PCs cannot reach this host until this step succeeds",
    "nl": "De firewallregel is niet gemaakt (de Windows-toestemmingsvraag is geweigerd of mislukt). Telefoons en andere pc's kunnen deze host pas bereiken als deze stap slaagt",
    "places": [
-    "install.py:772"
+    "install.py:839"
    ]
   },
   {
@@ -2562,14 +2562,14 @@
    "key": "The network is '{0}'; ask its administrator to allow TCP 80/443",
    "nl": "Het netwerk is '{0}'; vraag de beheerder ervan om TCP 80/443 toe te staan",
    "places": [
-    "install.py:730"
+    "install.py:797"
    ]
   },
   {
    "key": "The network of {0} is '{1}', not Private. In Windows Settings > Network & internet, open this network and choose 'Private network', then run this step again",
    "nl": "Het netwerk van {0} is '{1}', niet Private. Open in Windows-instellingen > Netwerk en internet dit netwerk, kies 'Particulier netwerk' en voer deze stap daarna opnieuw uit",
    "places": [
-    "install.py:764"
+    "install.py:831"
    ]
   },
   {
@@ -2584,7 +2584,7 @@
    "key": "The page phones and other PCs open first is updated to this package.",
    "nl": "De pagina die telefoons en andere pc's eerst openen, is bijgewerkt naar dit pakket.",
    "places": [
-    "install.py:659"
+    "install.py:726"
    ]
   },
   {
@@ -2598,7 +2598,7 @@
    "key": "The saved database logins disagree; nothing was changed",
    "nl": "De opgeslagen database-inloggegevens komen niet overeen; er is niets gewijzigd",
    "places": [
-    "install.py:870"
+    "install.py:937"
    ]
   },
   {
@@ -2634,14 +2634,14 @@
    "key": "The website did not start with its new database account ({0}); it uses the previous account again and your data is unchanged.",
    "nl": "De website startte niet met het nieuwe databaseaccount ({0}); hij gebruikt weer het vorige account en je gegevens zijn ongewijzigd.",
    "places": [
-    "install.py:918"
+    "install.py:985"
    ]
   },
   {
    "key": "The website now uses its own database account, which can only read and write data; database updates keep the existing account.",
    "nl": "De website gebruikt nu een eigen databaseaccount dat alleen gegevens kan lezen en schrijven; database-updates houden het bestaande account.",
    "places": [
-    "install.py:893",
+    "install.py:960",
     "native_install.py:474"
    ]
   },
@@ -2678,28 +2678,28 @@
    "key": "This Windows computer without Docker (XAMPP and Node.js)",
    "nl": "Deze Windows-computer zonder Docker (XAMPP en Node.js)",
    "places": [
-    "install.py:445"
+    "install.py:512"
    ]
   },
   {
    "key": "This Windows host's private IPv4 address (for example 192.168.0.50): ",
    "nl": "Privé IPv4-adres van deze Windows-host (bijvoorbeeld 192.168.0.50): ",
    "places": [
-    "install.py:1285"
+    "install.py:1359"
    ]
   },
   {
    "key": "This action applies only to A2",
    "nl": "Deze actie geldt alleen voor A2",
    "places": [
-    "install.py:368"
+    "install.py:435"
    ]
   },
   {
    "key": "This action applies only to A2 offline",
    "nl": "Deze actie geldt alleen voor A2 offline",
    "places": [
-    "install.py:387"
+    "install.py:454"
    ]
   },
   {
@@ -2714,7 +2714,7 @@
    "key": "This computer's private IPv4 address (see ipconfig, e.g. 192.168.0.50): ",
    "nl": "Privé IPv4-adres van deze computer (zie ipconfig, bijv. 192.168.0.50): ",
    "places": [
-    "install.py:1280"
+    "install.py:1354"
    ]
   },
   {
@@ -2744,7 +2744,7 @@
    "key": "This installation runs without Docker. A3: press Ctrl+C in the MK8DX window (Start-MK8DX-No-Docker.cmd) and stop Apache in XAMPP. B2: stop the Node.js app in your hosting panel.",
    "nl": "Deze installatie draait zonder Docker. A3: druk op Ctrl+C in het MK8DX-venster (Start-MK8DX-No-Docker.cmd) en stop Apache in XAMPP. B2: stop de Node.js-app in je hostingpaneel.",
    "places": [
-    "install.py:1238"
+    "install.py:1312"
    ]
   },
   {
@@ -2765,21 +2765,21 @@
    "key": "This package ({0}) is older than the installation ({1})",
    "nl": "Dit pakket ({0}) is ouder dan de installatie ({1})",
    "places": [
-    "install.py:1036"
+    "install.py:1103"
    ]
   },
   {
    "key": "This package is a different version than your installation runs ({0}). Choose 7 (update) first: it makes a checked backup and applies the database updates. Your data is unchanged.",
    "nl": "Dit pakket is een andere versie dan je installatie draait ({0}). Kies eerst 7 (bijwerken): die maakt een gecontroleerde back-up en voert de database-updates uit. Je gegevens blijven ongewijzigd.",
    "places": [
-    "install.py:947"
+    "install.py:1014"
    ]
   },
   {
    "key": "This package's image {0} is not loaded; start the package with its start file",
    "nl": "Image {0} van dit pakket is niet geladen; start het pakket met zijn startbestand",
    "places": [
-    "install.py:669"
+    "install.py:736"
    ]
   },
   {
@@ -2793,7 +2793,7 @@
    "key": "Tip: reserve it in your router (DHCP reservation); a new address later means a new phone setup QR.",
    "nl": "Tip: reserveer het in je router (DHCP-reservering); een nieuw adres betekent later een nieuwe QR-code om telefoons in te stellen.",
    "places": [
-    "install.py:1279"
+    "install.py:1353"
    ]
   },
   {
@@ -2831,7 +2831,7 @@
    "key": "Try MK8DX on this computer only (Docker; sign-in mail stays on this computer)",
    "nl": "MK8DX alleen op deze computer uitproberen (Docker; inlogmail blijft op deze computer)",
    "places": [
-    "install.py:440"
+    "install.py:507"
    ]
   },
   {
@@ -2853,7 +2853,7 @@
    "key": "Type {0} or {1} and press Enter: ",
    "nl": "Typ {0} of {1} en druk op Enter: ",
    "places": [
-    "install.py:1201"
+    "install.py:1275"
    ]
   },
   {
@@ -2867,7 +2867,7 @@
    "key": "Unknown installation action",
    "nl": "Onbekende installatieactie",
    "places": [
-    "install.py:1106"
+    "install.py:1173"
    ]
   },
   {
@@ -2918,21 +2918,21 @@
    "key": "Updated to package {0}",
    "nl": "Bijgewerkt naar pakket {0}",
    "places": [
-    "install.py:1057"
+    "install.py:1124"
    ]
   },
   {
    "key": "Updated to the package of this folder",
    "nl": "Bijgewerkt naar het pakket van deze map",
    "places": [
-    "install.py:1057"
+    "install.py:1124"
    ]
   },
   {
    "key": "Upgrade requires --backup-output in a new private directory",
    "nl": "De upgrade vereist --backup-output in een nieuwe privémap",
    "places": [
-    "install.py:1008"
+    "install.py:1075"
    ]
   },
   {
@@ -2967,14 +2967,14 @@
    "key": "Use one canonical UserAccount ID",
    "nl": "Gebruik één canonieke UserAccount ID",
    "places": [
-    "install.py:991"
+    "install.py:1058"
    ]
   },
   {
    "key": "Use the host's actual private IPv4 address",
    "nl": "Gebruik het echte privé IPv4-adres van de host",
    "places": [
-    "install.py:358"
+    "install.py:425"
    ]
   },
   {
@@ -3028,14 +3028,14 @@
    "key": "Web origin: {0}",
    "nl": "Web-origin: {0}",
    "places": [
-    "install.py:1455"
+    "install.py:1529"
    ]
   },
   {
    "key": "Website after trusting the certificate: {0}",
    "nl": "Website nadat je het certificaat vertrouwt: {0}",
    "places": [
-    "install.py:1076"
+    "install.py:1143"
    ]
   },
   {
@@ -3075,14 +3075,14 @@
    "key": "Where will MK8DX run?",
    "nl": "Waar gaat MK8DX draaien?",
    "places": [
-    "install.py:1195"
+    "install.py:1269"
    ]
   },
   {
    "key": "Windows did not allow the change (the permission prompt was declined or failed)",
    "nl": "Windows stond de wijziging niet toe (de toestemmingsvraag is geweigerd of mislukt)",
    "places": [
-    "install.py:744"
+    "install.py:811"
    ]
   },
   {
@@ -3103,7 +3103,7 @@
    "key": "Your own future MK8DX administrator email: ",
    "nl": "Je eigen e-mailadres als toekomstige MK8DX-beheerder: ",
    "places": [
-    "install.py:1302",
+    "install.py:1376",
     "native_install.py:200"
    ]
   },
@@ -3215,7 +3215,7 @@
    "key": "{0}. The previous version is selected again. If it does not start, restore the backup made just before: {1}",
    "nl": "{0}. De vorige versie is weer gekozen. Als die niet start, zet dan de back-up terug die vlak daarvoor is gemaakt: {1}",
    "places": [
-    "install.py:1046"
+    "install.py:1113"
    ]
   }
  ]
