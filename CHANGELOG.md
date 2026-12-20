@@ -5,6 +5,10 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- Tournament Live keeps a score warning when it turns the selected scoreboard rows into tournament rows. A row the
+  score readers marked for review (for example `total_score_mismatch`: old total plus race points is not the new total)
+  was exported with `Needs Review: False`, as if the total had been checked; it now arrives as needing review, with
+  its reason. Recovered from an unmerged local fix of 2 October 2026.
 - A2 scheduled jobs carry the installation they belong to: "MK8DX backup", "MK8DX certificate renewal" and "MK8DX start"
   now end in eight characters derived from the installation's state folder (Windows tasks, systemd user units,
   LaunchAgents). A second A2 installation for the same user, such as a test, a move rehearsal or a restore drill,
