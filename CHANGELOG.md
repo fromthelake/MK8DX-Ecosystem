@@ -16,6 +16,7 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   - a character settled by its icon alone, without a printed name, needs a score of 0.83 instead of 0.80;
   - a kart or glider colour taken from the character's catalog colour counts only while that character is accepted;
   - a flag whose contrast-invariant pattern rank puts another flag clearly first needs a colour score of 0.85.
+  Field semantics 0.4.3 → 0.4.4, because these decisions can change for the same input.
 
 ## 0.2.14 — 2026-12-20
 

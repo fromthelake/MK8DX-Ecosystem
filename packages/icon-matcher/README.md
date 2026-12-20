@@ -10,7 +10,7 @@ the lap rows and the Select-a-Ghost panel are. It exists three times, kept equal
 | TypeScript | `ts/` | the browser scanner (`apps/timetrials-scanner-web`) |
 | Java | `java/`, `java-result/` | the Android scan runtime |
 
-The reader declares one **field-semantics version** (`FIELD_SEMANTICS_VERSION`, source candidate `0.4.3`). The Python,
+The reader declares one **field-semantics version** (`FIELD_SEMANTICS_VERSION`, source candidate `0.4.4`). The Python,
 TypeScript and Java declarations must be equal; `python/tests/test_version.py` checks this.
 
 Ghost Select picker version 2 can use an independently accepted top icon to
