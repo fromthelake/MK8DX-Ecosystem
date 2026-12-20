@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+## 0.2.14 — 2026-12-20
+
 - Tournament Manager's incoming review can correct a misread race. The card of a race that Tournament Live flagged
   shows the reason (for example `total_score_mismatch`). For every placement the Director can now edit the observed
   name and the total before the race; the page recalculates the total after the race and the rank from the race
