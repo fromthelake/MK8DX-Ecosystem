@@ -378,8 +378,10 @@ def to_expected_tournament_rows(
                 "Total Before Race": total_before,
                 "Total After Race": total_after,
                 "Position After Race": position_after.get(row.get("Player", ""), row.get("Position", "")),
-                "Needs Review": "False",
-                "Review Reason": "",
+                # A score warning raised upstream (total_score_mismatch and the like) must reach the export,
+                # so a doubtful total is reviewed instead of exported as checked.
+                "Needs Review": "True" if str(row.get("ReviewNeeded", "")).strip().lower() == "true" else "False",
+                "Review Reason": str(row.get("ReviewReason", "") or ""),
                 "Counts Toward Totals": "True",
                 "Scoring Note": "",
             }
