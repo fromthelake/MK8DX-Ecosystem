@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker 已就緒，但 MK8DX 服務尚未就緒。",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "開啟 MK8DX beheer，選擇 2（啟動），然後選擇 3（檢查）。",
   "Press Enter to close this MK8DX message.": "按 Enter 關閉此 MK8DX 訊息。",
-  "Waiting up to 10 minutes for Docker Desktop.": "最多等待 Docker Desktop 10 分鐘。"
+  "Waiting up to 10 minutes for Docker Desktop.": "最多等待 Docker Desktop 10 分鐘。",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "請為每位玩家輸入賽前總分（0 或以上的整數）。沒有比賽積分的結果無法在此接受；請拒絕它。",
+  "Enter an observed name of 1 to 64 characters for every Player.": "請為每位玩家輸入 1 到 64 個字元的辨識名稱。",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "已標記待審核：{0}。請對照錄影檢查名稱和總分；在讀錯的地方更正賽前總分。",
+  "Observed name": "辨識名稱",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "比賽積分：{0} · 輸入整數賽前總分以計算賽後總分。",
+  "Race points: {0} · total after race: {1} · rank: {2}": "比賽積分：{0} · 賽後總分：{1} · 排名：{2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "比賽積分：{0} · 賽後總分：{1} · 排名：{2} · 提交的總分為 {3}",
+  "Total before race": "賽前總分"
  }
 }

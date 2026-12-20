@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker 已就绪，但 MK8DX 服务尚未就绪。",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "打开 MK8DX beheer，选择 2（启动），然后选择 3（检查）。",
   "Press Enter to close this MK8DX message.": "按 Enter 关闭此 MK8DX 提示。",
-  "Waiting up to 10 minutes for Docker Desktop.": "最多等待 Docker Desktop 10 分钟。"
+  "Waiting up to 10 minutes for Docker Desktop.": "最多等待 Docker Desktop 10 分钟。",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "请为每位玩家输入赛前总分（0 或以上的整数）。没有比赛积分的结果无法在此接受；请拒绝它。",
+  "Enter an observed name of 1 to 64 characters for every Player.": "请为每位玩家输入 1 到 64 个字符的识别名称。",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "已标记待审核：{0}。请对照录像检查名称和总分；在读错的地方更正赛前总分。",
+  "Observed name": "识别名称",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "比赛积分：{0} · 输入整数赛前总分以计算赛后总分。",
+  "Race points: {0} · total after race: {1} · rank: {2}": "比赛积分：{0} · 赛后总分：{1} · 排名：{2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "比赛积分：{0} · 赛后总分：{1} · 排名：{2} · 提交的总分为 {3}",
+  "Total before race": "赛前总分"
  }
 }

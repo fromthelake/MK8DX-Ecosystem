@@ -238,9 +238,11 @@ du es in **Eingehende Ergebnisse** bestätigt hast.
 
 ### Prüfen, was gelesen wurde
 
-Die OCR kann einen Namen, eine Platzierung oder eine Gesamtpunktzahl falsch lesen. Vergleiche jedes Rennen mit dem Bildschirm oder der Aufnahme, bevor
-du es bestätigst. Eine bekannte Einschränkung: Tournament Live kann ein korrektes Rennergebnis mit einer falsch gelesenen
-Gesamtpunktzahl exportieren, und die Prüfung auf der Website kann den beobachteten Namen oder die Gesamtpunktzahl nicht bearbeiten (siehe
+Die OCR kann einen Namen, eine Platzierung oder eine Gesamtpunktzahl falsch lesen. Vergleiche jedes Rennen mit dem
+Bildschirm oder der Aufnahme, bevor du es bestätigst. Ein Rennen, das Tournament Live markiert hat (zum Beispiel eine
+Gesamtpunktzahl, die nicht aufgeht), sagt das auf seiner Karte unter **Eingehende Ergebnisse**. Dort kannst du jeden
+erkannten Namen und jede Gesamtpunktzahl vor dem Rennen korrigieren; die Website berechnet dann die Gesamtpunktzahl
+nach dem Rennen und den Rang aus den Rennpunkten neu, und die API prüft diese Summe beim Bestätigen erneut (siehe
 [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Ohne gewählte Sprache erkennen die Tools die Sprache jeder Konsole selbst, am Rennzähler zu Beginn jedes Rennens

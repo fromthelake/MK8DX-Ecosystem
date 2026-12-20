@@ -69,10 +69,16 @@ const incomingResult = {
     countsTowardStandings: true,
     source: { kind: "tournament_live_capture", transport: "native_contract" },
     timestamps: { createdAtMs: Date.now() },
+    // Ben's total was misread one point too high, so Tournament Live flagged the race; the
+    // reviewer corrects the total before the race (1 -> 0) and the page recalculates the rest.
     placements: [
-      { finishPosition: 1, participantReference: { namespace: "producer_local_player", value: "local.ben" }, observedPlayerName: "Ben" },
-      { finishPosition: 2, participantReference: { namespace: "producer_local_player", value: "local.evan" }, observedPlayerName: "Evan" },
+      { finishPosition: 1, participantReference: { namespace: "producer_local_player", value: "local.ben" }, observedPlayerName: "Bne",
+        scoring: { racePoints: 15, totalBeforeRace: 1, totalAfterRace: 16, rankAfterRace: 1 } },
+      { finishPosition: 2, participantReference: { namespace: "producer_local_player", value: "local.evan" }, observedPlayerName: "Evan",
+        scoring: { racePoints: 12, totalBeforeRace: 0, totalAfterRace: 12, rankAfterRace: 2 } },
     ],
+    verification: { status: "needs_review", method: "legacy_confirmed_scoreboard_rows",
+      issues: [{ code: "producer.review_needed", message: "total_score_mismatch: expected 15, OCR 16" }] },
   },
   suggestedPhase: scoreStage,
   suggestedGroupId: group.groupId,

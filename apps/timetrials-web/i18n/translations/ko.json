@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker는 준비되었지만 MK8DX 서비스는 아직 준비되지 않았습니다.",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "MK8DX beheer를 열고 2(시작), 다음으로 3(확인)을 선택하세요.",
   "Press Enter to close this MK8DX message.": "Enter 키를 눌러 이 MK8DX 메시지를 닫으세요.",
-  "Waiting up to 10 minutes for Docker Desktop.": "Docker Desktop가 준비될 때까지 최대 10분 동안 기다립니다."
+  "Waiting up to 10 minutes for Docker Desktop.": "Docker Desktop가 준비될 때까지 최대 10분 동안 기다립니다.",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "각 플레이어의 레이스 전 합계를 정수(0 이상)로 입력하세요. 레이스 포인트가 없는 결과는 여기서 승인할 수 없으니 거부하세요.",
+  "Enter an observed name of 1 to 64 characters for every Player.": "각 플레이어의 인식된 이름을 1~64자로 입력하세요.",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "검토 필요: {0}. 이름과 합계를 녹화본과 대조하고, 잘못 읽힌 레이스 전 합계를 수정하세요.",
+  "Observed name": "인식된 이름",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "레이스 포인트: {0} · 레이스 전 합계를 정수로 입력하면 레이스 후 합계를 계산합니다.",
+  "Race points: {0} · total after race: {1} · rank: {2}": "레이스 포인트: {0} · 레이스 후 합계: {1} · 순위: {2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "레이스 포인트: {0} · 레이스 후 합계: {1} · 순위: {2} · 제출된 합계는 {3}",
+  "Total before race": "레이스 전 합계"
  }
 }

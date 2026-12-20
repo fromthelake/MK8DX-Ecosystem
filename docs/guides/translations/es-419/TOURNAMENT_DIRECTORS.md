@@ -242,9 +242,10 @@ carrera solo cuenta después de que la confirmes en **Resultados entrantes**.
 ### Comprobar lo que se ha leído
 
 El OCR puede leer mal un nombre, una posición o una puntuación acumulada. Compara cada carrera con la pantalla o la
-grabación antes de confirmarla. Una limitación conocida: Tournament Live puede exportar un resultado de carrera
-correcto con un total acumulado mal leído, y la revisión de la web no puede editar el nombre ni el total observados
-(consulta [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
+grabación antes de confirmarla. Una carrera que Tournament Live marcó (por ejemplo, un total que no cuadra) lo indica
+en su tarjeta en **Resultados entrantes**. Allí puedes corregir cada nombre observado y cada total antes de la carrera; la
+web recalcula entonces el total tras la carrera y el puesto a partir de los puntos de carrera, y la API vuelve a
+comprobar esa suma al confirmar (consulta [Tournament Live on a local laptop](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Sin un idioma elegido, las herramientas detectan por sí mismas el idioma de cada consola a partir del contador de
 carrera al inicio de cada carrera ("1st Race", "Race 1", "Rennen 1", ...): en cuanto dos contadores muestran el mismo

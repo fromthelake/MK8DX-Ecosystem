@@ -5,6 +5,13 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- Tournament Manager's incoming review can correct a misread race. The card of a race that Tournament Live flagged
+  shows the reason (for example `total_score_mismatch`). For every placement the Director can now edit the observed
+  name and the total before the race; the page recalculates the total after the race and the rank from the race
+  points while typing and marks a total that differs from the submitted one. Race points stay as delivered. The API
+  validates the corrected result as before (the sum and the rank must add up) and only for a pending result; the
+  submitted result stays stored as evidence. Before, the review could only link names to Players, so a misread total
+  could not be fixed on the website. Re-implemented from an unmerged local change of 2 October 2026.
 - Tournament Live keeps a score warning when it turns the selected scoreboard rows into tournament rows. A row the
   score readers marked for review (for example `total_score_mismatch`: old total plus race points is not the new total)
   was exported with `Needs Review: False`, as if the total had been checked; it now arrives as needing review, with

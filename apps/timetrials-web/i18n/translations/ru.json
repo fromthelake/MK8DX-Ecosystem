@@ -6166,6 +6166,14 @@
   "Docker is ready, but MK8DX services are not.": "Docker готов, но службы MK8DX ещё не готовы.",
   "Open MK8DX beheer and choose 2 (start), then 3 (check).": "Откройте MK8DX beheer и выберите 2 (запуск), затем 3 (проверка).",
   "Press Enter to close this MK8DX message.": "Нажмите Enter, чтобы закрыть это сообщение MK8DX.",
-  "Waiting up to 10 minutes for Docker Desktop.": "Ожидание Docker Desktop: не более 10 минут."
+  "Waiting up to 10 minutes for Docker Desktop.": "Ожидание Docker Desktop: не более 10 минут.",
+  "Enter a whole total before the race (0 or more) for every Player. A result without race points cannot be accepted here; reject it.": "Введите целый итог до гонки (0 или больше) для каждого игрока. Результат без очков за гонку здесь принять нельзя; отклоните его.",
+  "Enter an observed name of 1 to 64 characters for every Player.": "Введите распознанное имя длиной от 1 до 64 символов для каждого игрока.",
+  "Flagged for review: {0}. Check the names and totals against the recording; correct the total before the race where it was misread.": "Отмечено для проверки: {0}. Сверьте имена и итоги с записью; исправьте итог до гонки там, где он был считан неверно.",
+  "Observed name": "Распознанное имя",
+  "Race points: {0} · enter a whole total before the race to calculate the total after it.": "Очки за гонку: {0} · введите целый итог до гонки, чтобы рассчитать итог после неё.",
+  "Race points: {0} · total after race: {1} · rank: {2}": "Очки за гонку: {0} · итог после гонки: {1} · место: {2}",
+  "Race points: {0} · total after race: {1} · rank: {2} · submitted total was {3}": "Очки за гонку: {0} · итог после гонки: {1} · место: {2} · отправленный итог был {3}",
+  "Total before race": "Итог до гонки"
  }
 }

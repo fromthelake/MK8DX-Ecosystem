@@ -252,9 +252,10 @@ course ne compte qu'après que tu l'as confirmée dans **Résultats entrants**.
 ### Vérifier ce qui a été lu
 
 L'OCR peut mal lire un nom, une place ou un score cumulé. Compare chaque course avec l'écran ou l'enregistrement avant
-de la confirmer. Une limite connue : Tournament Live peut exporter un résultat de course correct avec un total cumulé
-mal lu, et la vérification sur le site ne permet pas de modifier le nom ou le total observé (voir
-[Tournament Live sur un ordinateur portable local](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
+de la confirmer. Une course que Tournament Live a signalée (par exemple un total qui ne correspond pas) l'indique sur
+sa carte dans **Résultats entrants**. Tu peux y corriger chaque nom observé et chaque total avant la course ; le site
+recalcule alors le total après la course et le rang à partir des points de course, et l'API revérifie cette somme à
+la confirmation (voir [Tournament Live sur un ordinateur portable local](../../../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Sans langue choisie, les outils détectent eux-mêmes la langue de chaque console grâce au compteur de course affiché
 au début de chaque course (« 1st Race », « Race 1 », « Rennen 1 »...) : dès que deux compteurs montrent la même

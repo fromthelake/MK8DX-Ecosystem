@@ -238,9 +238,10 @@ you confirm it in **Incoming results**.
 ### Check what was read
 
 OCR can misread a name, a place or a cumulative score. Compare every race with the screen or recording before
-you confirm it. One known limitation: Tournament Live can export a correct race result with a misread
-cumulative total, and the website review cannot edit the observed name or total (see
-[Tournament Live on a local laptop](../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
+you confirm it. A race Tournament Live flagged (for example a total that does not add up) says so on its card in
+**Incoming results**. There you can correct each observed name and each total before the race; the website then
+recalculates the total after the race and the rank from the race points, and the API checks that sum again when you
+confirm (see [Tournament Live on a local laptop](../product/README_TOURNAMENT_LIVE_LAPTOP.md)).
 
 Without a chosen language the tools find each console's language themselves, from the race counter at the
 start of every race ("1st Race", "Race 1", "Rennen 1", ...): once two counters show the same language, track names
