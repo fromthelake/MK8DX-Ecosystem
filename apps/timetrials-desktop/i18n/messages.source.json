@@ -6,28 +6,28 @@
    "key": "    it is at http://127.0.0.1:8777/ if you close it.",
    "nl": "    het staat op http://127.0.0.1:8777/ als je het sluit.",
    "places": [
-    "livetrial_app.py:225"
+    "livetrial_app.py:226"
    ]
   },
   {
    "key": "    or click Stop capture on the dashboard.",
    "nl": "    of klik op Opname stoppen op het dashboard.",
    "places": [
-    "livetrial_app.py:223"
+    "livetrial_app.py:224"
    ]
   },
   {
    "key": "  - The dashboard with the live picture opens in your browser by itself;",
    "nl": "  - Het dashboard met het livebeeld opent vanzelf in je browser;",
    "places": [
-    "livetrial_app.py:224"
+    "livetrial_app.py:225"
    ]
   },
   {
    "key": "  - To stop and come back to this menu: press Ctrl+C in this window,",
    "nl": "  - Stoppen en terug naar dit menu: druk op Ctrl+C in dit venster,",
    "places": [
-    "livetrial_app.py:222"
+    "livetrial_app.py:223"
    ]
   },
   {
@@ -41,14 +41,14 @@
    "key": " needs to sign in again: until then results wait on this PC and progress is not refreshed.",
    "nl": " moet opnieuw aanmelden: tot die tijd wachten resultaten op deze pc en wordt de voortgang niet vernieuwd.",
    "places": [
-    "livetrial_app.py:249"
+    "livetrial_app.py:250"
    ]
   },
   {
    "key": " to check it is the right one. This takes a few seconds while the device starts...",
    "nl": " om te controleren of het de juiste is. Dit duurt een paar seconden terwijl het apparaat opstart...",
    "places": [
-    "livetrial_app.py:237"
+    "livetrial_app.py:238"
    ]
   },
   {
@@ -63,7 +63,7 @@
    "key": "(used last time)",
    "nl": "(vorige keer gebruikt)",
    "places": [
-    "livetrial_app.py:235"
+    "livetrial_app.py:236"
    ]
   },
   {
@@ -146,7 +146,7 @@
    "key": "Add an account",
    "nl": "Een account toevoegen",
    "places": [
-    "livetrial_app.py:247"
+    "livetrial_app.py:248"
    ]
   },
   {
@@ -267,7 +267,7 @@
    "key": "Analyze a video",
    "nl": "Een video analyseren",
    "places": [
-    "livetrial_app.py:246"
+    "livetrial_app.py:247"
    ]
   },
   {
@@ -281,7 +281,7 @@
    "key": "Automatic send",
    "nl": "Automatisch verzenden",
    "places": [
-    "livetrial_app.py:258"
+    "livetrial_app.py:259"
    ]
   },
   {
@@ -436,7 +436,7 @@
    "key": "Capture from the capture card",
    "nl": "Opnemen via de capturekaart",
    "places": [
-    "livetrial_app.py:233"
+    "livetrial_app.py:234"
    ]
   },
   {
@@ -471,21 +471,21 @@
    "key": "Capturing. This menu is not available while capturing.",
    "nl": "Bezig met opnemen. Dit menu is tijdens het opnemen niet beschikbaar.",
    "places": [
-    "livetrial_app.py:221"
+    "livetrial_app.py:222"
    ]
   },
   {
    "key": "Change automatic send setting",
    "nl": "Instelling automatisch verzenden wijzigen",
    "places": [
-    "livetrial_app.py:243"
+    "livetrial_app.py:244"
    ]
   },
   {
    "key": "Change language / Taal wijzigen",
    "nl": "Taal wijzigen / Change language",
    "places": [
-    "livetrial_app.py:245"
+    "livetrial_app.py:246"
    ]
   },
   {
@@ -506,7 +506,7 @@
    "key": "Check capture requirements",
    "nl": "Opnamevereisten controleren",
    "places": [
-    "livetrial_app.py:242"
+    "livetrial_app.py:243"
    ]
   },
   {
@@ -689,7 +689,7 @@
    "key": "Connect the capture card, wait a few seconds and try again.",
    "nl": "Sluit de capturekaart aan, wacht een paar seconden en probeer het opnieuw.",
    "places": [
-    "livetrial_app.py:216"
+    "livetrial_app.py:217"
    ]
   },
   {
@@ -710,7 +710,7 @@
    "key": "Connected to",
    "nl": "Verbonden met",
    "places": [
-    "livetrial_app.py:256"
+    "livetrial_app.py:257"
    ]
   },
   {
@@ -753,7 +753,7 @@
    "key": "Correct a recognized result",
    "nl": "Een herkend resultaat corrigeren",
    "places": [
-    "livetrial_app.py:244"
+    "livetrial_app.py:245"
    ]
   },
   {
@@ -788,7 +788,7 @@
    "key": "Dashboard opened at",
    "nl": "Dashboard geopend op",
    "places": [
-    "livetrial_app.py:262"
+    "livetrial_app.py:263"
    ]
   },
   {
@@ -1095,14 +1095,14 @@
    "key": "Is that your Switch? (y/n) [y]",
    "nl": "Is dat je Switch? (j/n) [j]",
    "places": [
-    "livetrial_app.py:220"
+    "livetrial_app.py:221"
    ]
   },
   {
    "key": "It may be in use by another program (OBS, a browser), or it is not the capture card.",
    "nl": "Mogelijk is het in gebruik door een ander programma (OBS, een browser), of het is niet de capturekaart.",
    "places": [
-    "livetrial_app.py:217"
+    "livetrial_app.py:218"
    ]
   },
   {
@@ -1193,14 +1193,14 @@
    "key": "Language / Taal: English.",
    "nl": "Taal / Language: Engels.",
    "places": [
-    "livetrial_app.py:212"
+    "livetrial_app.py:213"
    ]
   },
   {
    "key": "Language / Taal: Nederlands.",
    "nl": "Taal / Language: Nederlands.",
    "places": [
-    "livetrial_app.py:211"
+    "livetrial_app.py:212"
    ]
   },
   {
@@ -1511,7 +1511,7 @@
    "key": "No picture came from ",
    "nl": "Er kwam geen beeld van ",
    "places": [
-    "livetrial_app.py:238"
+    "livetrial_app.py:239"
    ]
   },
   {
@@ -1560,7 +1560,7 @@
    "key": "No video device was found on this PC.",
    "nl": "Er is geen videoapparaat gevonden op deze pc.",
    "places": [
-    "livetrial_app.py:215"
+    "livetrial_app.py:216"
    ]
   },
   {
@@ -1638,14 +1638,14 @@
    "key": "Nothing was changed",
    "nl": "Er is niets gewijzigd",
    "places": [
-    "livetrial_app.py:259"
+    "livetrial_app.py:260"
    ]
   },
   {
    "key": "Nothing was lost",
    "nl": "Er is niets verloren gegaan",
    "places": [
-    "livetrial_app.py:260"
+    "livetrial_app.py:261"
    ]
   },
   {
@@ -1711,7 +1711,7 @@
    "key": "One result",
    "nl": "Eén resultaat",
    "places": [
-    "livetrial_app.py:267"
+    "livetrial_app.py:268"
    ]
   },
   {
@@ -1746,7 +1746,7 @@
    "key": "Open local dashboard and run history",
    "nl": "Lokaal dashboard en ritgeschiedenis openen",
    "places": [
-    "livetrial_app.py:231"
+    "livetrial_app.py:232"
    ]
   },
   {
@@ -1859,7 +1859,7 @@
    "key": "Player progress",
    "nl": "Spelervoortgang",
    "places": [
-    "livetrial_app.py:253"
+    "livetrial_app.py:254"
    ]
   },
   {
@@ -1873,7 +1873,7 @@
    "key": "Please type one of the numbers above.",
    "nl": "Typ een van de bovenstaande nummers.",
    "places": [
-    "livetrial_app.py:209"
+    "livetrial_app.py:210"
    ]
   },
   {
@@ -2117,7 +2117,7 @@
    "key": "Refresh Player progress and rivals",
    "nl": "Spelervoortgang en rivalen vernieuwen",
    "places": [
-    "livetrial_app.py:232"
+    "livetrial_app.py:233"
    ]
   },
   {
@@ -2152,7 +2152,7 @@
    "key": "Remove an account",
    "nl": "Een account verwijderen",
    "places": [
-    "livetrial_app.py:251"
+    "livetrial_app.py:252"
    ]
   },
   {
@@ -2255,7 +2255,7 @@
    "key": "Save a run from a finished report",
    "nl": "Een rit uit een voltooid rapport opslaan",
    "places": [
-    "livetrial_app.py:240"
+    "livetrial_app.py:241"
    ]
   },
   {
@@ -2304,7 +2304,7 @@
    "key": "Saved results",
    "nl": "Opgeslagen resultaten",
    "places": [
-    "livetrial_app.py:264"
+    "livetrial_app.py:265"
    ]
   },
   {
@@ -2388,7 +2388,7 @@
    "key": "Send all waiting results",
    "nl": "Alle wachtende resultaten verzenden",
    "places": [
-    "livetrial_app.py:241"
+    "livetrial_app.py:242"
    ]
   },
   {
@@ -2519,7 +2519,7 @@
    "key": "Sign in again as",
    "nl": "Opnieuw aanmelden als",
    "places": [
-    "livetrial_app.py:248"
+    "livetrial_app.py:249"
    ]
   },
   {
@@ -2533,7 +2533,7 @@
    "key": "Sign in again now? (y/n) [y]",
    "nl": "Nu opnieuw aanmelden? (j/n) [j]",
    "places": [
-    "livetrial_app.py:206"
+    "livetrial_app.py:207"
    ]
   },
   {
@@ -2661,7 +2661,7 @@
    "key": "Switch account",
    "nl": "Van account wisselen",
    "places": [
-    "livetrial_app.py:250"
+    "livetrial_app.py:251"
    ]
   },
   {
@@ -2716,7 +2716,7 @@
    "key": "Taking a picture from ",
    "nl": "Er wordt een foto gemaakt van ",
    "places": [
-    "livetrial_app.py:236"
+    "livetrial_app.py:237"
    ]
   },
   {
@@ -2744,7 +2744,7 @@
    "key": "That is not one of the numbers above.",
    "nl": "Dat is niet een van de bovenstaande nummers.",
    "places": [
-    "livetrial_app.py:226"
+    "livetrial_app.py:227"
    ]
   },
   {
@@ -2807,14 +2807,14 @@
    "key": "The picture has opened in your image viewer.",
    "nl": "De foto is geopend in je fotoviewer.",
    "places": [
-    "livetrial_app.py:219"
+    "livetrial_app.py:220"
    ]
   },
   {
    "key": "The picture is saved as ",
    "nl": "De foto is opgeslagen als ",
    "places": [
-    "livetrial_app.py:239"
+    "livetrial_app.py:240"
    ]
   },
   {
@@ -2850,7 +2850,7 @@
    "key": "There is nothing waiting to be sent.",
    "nl": "Er wacht niets op verzending.",
    "places": [
-    "livetrial_app.py:210"
+    "livetrial_app.py:211"
    ]
   },
   {
@@ -3011,14 +3011,14 @@
    "key": "Try another device? (y/n) [y]",
    "nl": "Een ander apparaat proberen? (j/n) [j]",
    "places": [
-    "livetrial_app.py:218"
+    "livetrial_app.py:219"
    ]
   },
   {
    "key": "Type en for English or nl for Nederlands",
    "nl": "Typ en voor Engels of nl voor Nederlands",
    "places": [
-    "livetrial_app.py:213"
+    "livetrial_app.py:214"
    ]
   },
   {
@@ -3130,7 +3130,7 @@
    "key": "Video devices on this PC:",
    "nl": "Videoapparaten op deze pc:",
    "places": [
-    "livetrial_app.py:214"
+    "livetrial_app.py:215"
    ]
   },
   {
@@ -3172,7 +3172,7 @@
    "key": "Waiting to send",
    "nl": "Wacht op verzending",
    "places": [
-    "livetrial_app.py:257"
+    "livetrial_app.py:258"
    ]
   },
   {
@@ -3200,7 +3200,7 @@
    "key": "Welcome to MK8DX Time Trials for Windows PC.",
    "nl": "Welkom bij MK8DX Time Trials voor Windows-pc.",
    "places": [
-    "livetrial_app.py:204"
+    "livetrial_app.py:205"
    ]
   },
   {
@@ -3228,7 +3228,7 @@
    "key": "Which one is the capture card? Type its number",
    "nl": "Welke is de capturekaart? Typ het nummer",
    "places": [
-    "livetrial_app.py:234"
+    "livetrial_app.py:235"
    ]
   },
   {
@@ -3480,7 +3480,7 @@
    "key": "nobody signed in (runs are still recorded and kept on this PC)",
    "nl": "niemand aangemeld (ritten worden nog steeds op deze pc vastgelegd en bewaard)",
    "places": [
-    "livetrial_app.py:208"
+    "livetrial_app.py:209"
    ]
   },
   {
@@ -3522,21 +3522,21 @@
    "key": "recognized result",
    "nl": "herkend resultaat",
    "places": [
-    "livetrial_app.py:266"
+    "livetrial_app.py:267"
    ]
   },
   {
    "key": "results are safe",
    "nl": "resultaten zijn veilig",
    "places": [
-    "livetrial_app.py:268"
+    "livetrial_app.py:269"
    ]
   },
   {
    "key": "results stay on this PC",
    "nl": "resultaten blijven op deze pc",
    "places": [
-    "livetrial_app.py:269"
+    "livetrial_app.py:270"
    ]
   },
   {
@@ -3609,7 +3609,7 @@
    "key": "waiting results",
    "nl": "wachtende resultaten",
    "places": [
-    "livetrial_app.py:265"
+    "livetrial_app.py:266"
    ]
   },
   {

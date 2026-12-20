@@ -106,6 +106,12 @@ describe("the report file", () => {
       generatedAt: new Date("2026-09-15T21:00:00.000Z"),
     });
     expect(file).toContain("<!-- MK8DX:INTRO -->");
+    // Without the installation's address the example link stays neutral.
+    expect(file).toContain("[mk8dx.example](https://mk8dx.example)");
+    expect(buildReportTemplate({
+      heading: "TN13", fields, groupNames: [], playerNames: [],
+      generatedAt: new Date("2026-09-15T21:00:00.000Z"), siteOrigin: "http://127.0.0.1:18080",
+    })).toContain("[127.0.0.1:18080](http://127.0.0.1:18080)");
     expect(file).toContain("<!-- MK8DX:GROUP Talent -->");
     expect(file).toContain("<!-- MK8DX:PLAYER Ben -->");
     expect(file).toContain("**hard**");

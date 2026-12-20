@@ -106,11 +106,12 @@ export function wordpressFileName(name: string): string {
  * ordinary content and takes the markup apart - the community's TN12 export has the same shape.
  * The charset line lets a browser that opens the file read it as UTF-8.
  */
-export function wordpressBlock(name: string, parts: readonly string[]): string {
+export function wordpressBlock(name: string, parts: readonly string[], siteHost = "mk8dx.example"): string {
+  const site = /^[A-Za-z0-9.:[\]-]{1,255}$/.test(siteHost) ? siteHost : "mk8dx.example";
   return [
     "<!-- wp:html -->",
     '<meta charset="utf-8">',
-    `<!-- ${name.replace(/--/g, "- -")} · MK8DX WordPress export (mk8dx.example) -->`,
+    `<!-- ${name.replace(/--/g, "- -")} · MK8DX WordPress export (${site}) -->`,
     ...parts,
     "<!-- /wp:html -->",
   ].join(String.fromCharCode(10)) + String.fromCharCode(10);
@@ -722,10 +723,11 @@ export async function buildWordpressReport(
     const packedBody = slim.html.replace(/(<script id="[^"]*-runtime">)([\s\S]*?)(<\/script>)/,
       (_whole, open: string, body: string, close: string) => `${open}${wordpressSafeScript(body)}${close}`);
     // Short source lines for pasting into the WordPress code editor (wordpress-export-format.ts).
+    // The comment names the installation the export came from (its own host).
     const file = formatWordpressLines(wordpressBlock(event.name, [
       packedBody,
       ...(slim.script === null ? [] : [`<script id="${id}-pictures">${slim.script}</script>`]),
-    ]));
+    ], host.location?.host || undefined));
     return {
       html: file,
       fileName: wordpressFileName(event.name),

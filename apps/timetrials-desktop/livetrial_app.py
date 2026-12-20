@@ -18,6 +18,7 @@ from pathlib import Path
 import subprocess
 import time
 import webbrowser
+import urllib.parse
 import urllib.request
 import threading
 from typing import Callable, Mapping
@@ -413,7 +414,7 @@ class LiveTrialConsole:
                 self._api_origin,
                 self._now_ms,
             )
-            self._say("Player progress refreshed from example.invalid.")
+            self._say(f"Player progress refreshed from {urllib.parse.urlsplit(self._api_origin).netloc}.")
         except Exception:
             cache = load_cached_progress(self._data_root, active["playerId"])
             if cache is None:

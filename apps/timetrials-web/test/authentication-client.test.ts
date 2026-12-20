@@ -33,6 +33,37 @@ describe("same-origin web authentication client", () => {
     })).installationMode?.()).rejects.toBeInstanceOf(WebAuthenticationError);
   });
 
+  it("reads the installation's own product icon once, and only a same-origin PNG path", async () => {
+    const branded = vi.fn(async () => json({
+      schemaVersion: "mk8dx.public-client.v1", websiteOrigin: "https://example.invalid",
+      productIcon: "/branding/product-icon.png",
+    }));
+    const client = createWebAuthenticationClient(branded);
+    await expect(client.productIcon?.()).resolves.toBe("/branding/product-icon.png");
+    await expect(client.installationMode?.()).resolves.toBe("email-link");
+    expect(branded).toHaveBeenCalledTimes(1);
+    await expect(createWebAuthenticationClient(async () => json({
+      schemaVersion: "mk8dx.public-client.v1", websiteOrigin: "https://example.invalid",
+    })).productIcon?.()).resolves.toBeNull();
+    await expect(createWebAuthenticationClient(async () => new Response("not found", { status: 404 }))
+      .productIcon?.()).resolves.toBeNull();
+    for (const productIcon of ["https://elsewhere.example/icon.png", "//elsewhere.example/icon.png",
+      "/styles/../secret.png", "/branding/icon.svg", 7]) {
+      await expect(createWebAuthenticationClient(async () => json({
+        schemaVersion: "mk8dx.public-client.v1", websiteOrigin: "https://example.invalid", productIcon,
+      })).productIcon?.()).rejects.toBeInstanceOf(WebAuthenticationError);
+    }
+    // A failed read is not remembered: the next question asks again.
+    let attempts = 0;
+    const flaky = createWebAuthenticationClient(async () => {
+      attempts += 1;
+      if (attempts === 1) { throw new TypeError("offline"); }
+      return json({ schemaVersion: "mk8dx.public-client.v1", websiteOrigin: "https://example.invalid" });
+    });
+    await expect(flaky.installationMode?.()).rejects.toBeInstanceOf(WebAuthenticationError);
+    await expect(flaky.installationMode?.()).resolves.toBe("email-link");
+  });
+
   it("maps only a verified server session to an opaque authenticated state", async () => {
     const fetchPort = vi.fn(async (_input: string, _init: RequestInit) =>
       json({

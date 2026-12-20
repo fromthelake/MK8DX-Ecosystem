@@ -11,7 +11,7 @@
 
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 
 const contentTypes: Readonly<Record<string, string>> = {
   ".html": "text/html; charset=utf-8",
@@ -117,8 +117,64 @@ async function loadDirectory(
   }
 }
 
+/** Where a configured product icon is served; the public client config names it. */
+export const PRODUCT_ICON_ROUTE = "/branding/product-icon.png";
+/** The Android application id whose App Links the installation may vouch for. */
+export const ANDROID_APP_LINK_PACKAGE = "nl.mariokart8.mk8dxtimetrials";
+const certificateFingerprintPattern = /^[0-9A-F]{2}(?::[0-9A-F]{2}){31}$/;
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const maximumProductIconBytes = 1_048_576;
+
+export type StaticWebOptions = Readonly<{
+  /** MK8DX_HOSTED_PRODUCT_ICON_FILE: absolute path of the installation's own PNG icon. */
+  productIconFile?: string;
+  /**
+   * MK8DX_HOSTED_ANDROID_APP_LINK_SHA256_JSON: release signing certificate
+   * fingerprints of the Android app this site vouches for. When set they
+   * replace the committed (empty) assetlinks.json.
+   */
+  androidAppLinkFingerprints?: readonly string[];
+}>;
+
+/** The Android App Links statement for the configured certificate fingerprints. */
+export function androidAssetLinks(fingerprints: readonly string[]): Buffer {
+  if (fingerprints.length < 1 || fingerprints.length > 4 ||
+      new Set(fingerprints).size !== fingerprints.length ||
+      !fingerprints.every((value) => certificateFingerprintPattern.test(value))) {
+    throw new StaticWebConfigurationError(
+      "Android App Link fingerprints must be 1-4 distinct upper-case SHA-256 values like AB:CD:...",
+    );
+  }
+  return Buffer.from(`${JSON.stringify([{
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: {
+      namespace: "android_app",
+      package_name: ANDROID_APP_LINK_PACKAGE,
+      sha256_cert_fingerprints: fingerprints,
+    },
+  }], null, 2)}\n`, "utf8");
+}
+
+async function productIcon(path: string): Promise<StaticWebFile> {
+  if (!isAbsolute(path)) {
+    throw new StaticWebConfigurationError("the product icon path must be absolute");
+  }
+  let body: Buffer;
+  try {
+    body = await readFile(path);
+  } catch {
+    throw new StaticWebConfigurationError("the product icon could not be read");
+  }
+  if (body.byteLength > maximumProductIconBytes ||
+      !body.subarray(0, pngSignature.byteLength).equals(pngSignature)) {
+    throw new StaticWebConfigurationError("the product icon must be a PNG of at most 1 MiB");
+  }
+  return toFile(body, ".png");
+}
+
 export async function loadStaticWebFiles(
   rootDir: string,
+  options: StaticWebOptions = {},
 ): Promise<ReadonlyMap<string, StaticWebFile>> {
   const files = new Map<string, StaticWebFile>();
   let indexBody: Buffer;
@@ -141,18 +197,24 @@ export async function loadStaticWebFiles(
   // release signing certificate in it against the installed package, which is
   // what lets a tap on a mk8dx.example link open the app instead of a
   // browser. A certificate fingerprint is public - it is inside every copy of
-  // the APK - and this file is meaningless without one, so it is committed.
+  // the APK. The committed file vouches for no app; an installation that ships
+  // its own signed build names its certificate in the operator profile.
   // It must answer 200 on the exact path, with no redirect.
-  try {
-    files.set(
-      "/.well-known/assetlinks.json",
-      toFile(await readFile(join(rootDir, "assetlinks.json")), ".json"),
-    );
-  } catch (error) {
-    if (error instanceof StaticWebConfigurationError) throw error;
-    throw new StaticWebConfigurationError(
-      "static web root has no readable assetlinks.json",
-    );
+  if (options.androidAppLinkFingerprints !== undefined) {
+    files.set("/.well-known/assetlinks.json",
+      toFile(androidAssetLinks(options.androidAppLinkFingerprints), ".json"));
+  } else {
+    try {
+      files.set(
+        "/.well-known/assetlinks.json",
+        toFile(await readFile(join(rootDir, "assetlinks.json")), ".json"),
+      );
+    } catch (error) {
+      if (error instanceof StaticWebConfigurationError) throw error;
+      throw new StaticWebConfigurationError(
+        "static web root has no readable assetlinks.json",
+      );
+    }
   }
   for (const [name, extension] of [
     ["manifest.webmanifest", ".webmanifest"],
@@ -177,6 +239,9 @@ export async function loadStaticWebFiles(
       continue;
     }
     files.set(route, toFile(body, ".html"));
+  }
+  if (options.productIconFile !== undefined) {
+    files.set(PRODUCT_ICON_ROUTE, await productIcon(options.productIconFile));
   }
   await loadDirectory(rootDir, "styles", files);
   await loadDirectory(rootDir, "dist", files);

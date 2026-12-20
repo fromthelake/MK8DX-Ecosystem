@@ -397,6 +397,26 @@ function deviceName(clientId: string): string {
 // The reviewed product icon is shared by the tab, install manifest and Home.
 const PRODUCT_ICON = "/styles/app-icon-512.png";
 
+/**
+ * An installation that names its own product icon in its operator profile
+ * (the public client config carries the path) shows it in the tab, on the
+ * home-screen shortcut and on Home; without one the committed icon stays.
+ */
+function adoptProductIcon(document: Document, root: HTMLElement, icon: string): void {
+  try {
+    for (const rel of ["icon", "apple-touch-icon"]) {
+      const link = document.querySelector(`link[rel="${rel}"]`);
+      if (link !== null) {
+        link.setAttribute("href", icon);
+        link.setAttribute("type", "image/png");
+      }
+    }
+    for (const image of Array.from(root.querySelectorAll("img"))) {
+      if (image.getAttribute("src") === PRODUCT_ICON) { image.setAttribute("src", icon); }
+    }
+  } catch { /* the committed icon stays */ }
+}
+
 /** The Rank views a link may ask for, exactly those the console writes. */
 function isRankTab(
   value: string | null,
@@ -417,6 +437,12 @@ export function mountAuthenticationProductPage(
   // own document object, the browser has exactly one).
   useDocument(document);
   const client = options.client ?? createWebAuthenticationClient();
+  let productIcon = PRODUCT_ICON;
+  void client.productIcon?.().then((icon) => {
+    if (icon === null) { return; }
+    productIcon = icon;
+    adoptProductIcon(document, root, icon);
+  }).catch(() => { /* the committed icon stays */ });
   const pathname = options.pathname ?? globalThis.location.pathname;
   const search = options.search ?? globalThis.location.search;
   const isDevice = pathname === "/device";
@@ -1932,7 +1958,7 @@ export function mountAuthenticationProductPage(
         content.append(landingRoot);
         signedOutHome = mountSignedOutHome(landingRoot, {
           signInPanel: invitation, signInFirst: explicit,
-          brandSrc: PRODUCT_ICON,
+          brandSrc: productIcon,
         });
       }
       return;
@@ -2054,7 +2080,7 @@ export function mountAuthenticationProductPage(
       signedOutHome = mountSignedOutHome(landingRoot, {
         signInPanel: signInCopy,
         signInFirst: explicit,
-        brandSrc: PRODUCT_ICON,
+        brandSrc: productIcon,
       });
       if (explicit) { email.focus?.(); }
     } else {

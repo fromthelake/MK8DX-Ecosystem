@@ -369,8 +369,18 @@ export function markupToShorthand(markup: string): string {
 
 // ------------------------------------------------------------------- the file
 
+/** The site an example link points at: the installation's own, else a neutral example. */
+function exampleSite(siteOrigin: string | undefined): Readonly<{ origin: string; host: string }> {
+  try {
+    const url = new URL(siteOrigin ?? "");
+    if (url.protocol === "https:" || url.protocol === "http:") { return { origin: url.origin, host: url.host }; }
+  } catch { /* the neutral example below */ }
+  return { origin: "https://mk8dx.example", host: "mk8dx.example" };
+}
+
 /** The explanation the file opens with, as ordinary Markdown. */
-export function reportTemplateHelp(): readonly string[] {
+export function reportTemplateHelp(siteOrigin?: string): readonly string[] {
+  const site = exampleSite(siteOrigin);
   return [
     localized("## How to write in this file", "## Zo schrijf je in dit bestand"),
     "",
@@ -390,7 +400,7 @@ export function reportTemplateHelp(): readonly string[] {
     localized("- a bullet", "- een opsomming"),
     localized("1. a numbered item", "1. een genummerd punt"),
     localized("> a quote", "> een citaat"),
-    "[mk8dx.example](https://mk8dx.example)",
+    `[${site.host}](${site.origin})`,
     localized(`A backslash takes the meaning away: ${"\\"}*this stays a star${"\\"}*.`,
       `Een backslash haalt de betekenis weg: ${"\\"}*dit blijft een sterretje${"\\"}*.`),
     "```",
@@ -440,6 +450,8 @@ export type ReportTemplateInput = Readonly<{
   /** Every Player of the night, in reading order, by name. */
   playerNames: readonly string[];
   generatedAt: Date;
+  /** The installation's website origin, for the example link; a neutral example without it. */
+  siteOrigin?: string;
 }>;
 
 function marker(name: string, subject?: string): string {
@@ -461,7 +473,7 @@ export function buildReportTemplate(input: ReportTemplateInput): string {
     "",
     localized(`*MK8DX report file, made ${stamp} UTC.*`, `*MK8DX verslagbestand, gemaakt ${stamp} UTC.*`),
     "",
-    ...reportTemplateHelp(),
+    ...reportTemplateHelp(input.siteOrigin),
     "",
     localized(
       "*Everything above the first marker is this explanation and is never imported.*",

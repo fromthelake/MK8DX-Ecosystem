@@ -76,6 +76,11 @@ export type WebSwitchPinState = Readonly<{ enabled: boolean; currentPinRequired:
 export interface WebAuthenticationClient {
   session(signal?: AbortSignal): Promise<WebAuthenticationSession | null>;
   installationMode?(signal?: AbortSignal): Promise<"email-link" | "offline-invitation">;
+  /**
+   * The installation's own product icon (a same-origin PNG path) when its
+   * operator profile names one; null keeps the committed public icon.
+   */
+  productIcon?(signal?: AbortSignal): Promise<string | null>;
   // Asked for only where an answer changes what is rendered. It is not
   // part of signing in: the Home page never needed it, and requesting it
   // for a signed-out visitor produced a 401 in every console.
@@ -189,9 +194,49 @@ function validCallback(value: string): boolean {
     value.length <= 2_048 && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
+/** A same-origin PNG path without traversal, such as /branding/product-icon.png. */
+const productIconPattern = /^(?!.*\/\/)(?!.*\.\.)\/[A-Za-z0-9/_.-]{1,200}\.png$/;
+
 export function createWebAuthenticationClient(
   fetchPort: FetchPort = globalThis.fetch.bind(globalThis),
 ): WebAuthenticationClient {
+  // The public client config is read once per page; a failed read is not
+  // remembered, so a later question asks again.
+  let publicConfig: Promise<Record<string, unknown> | null> | null = null;
+  const readPublicClientConfig = async (signal?: AbortSignal): Promise<Record<string, unknown> | null> => {
+    let response: Response;
+    try {
+      response = await fetchPort(PUBLIC_CLIENT_CONFIG_PATH, {
+        method: "GET", headers: { Accept: "application/json" },
+        credentials: "same-origin", mode: "same-origin", redirect: "error",
+        referrerPolicy: "same-origin", cache: "no-store",
+        ...(signal === undefined ? {} : { signal }),
+      });
+    } catch { fail("network_unavailable", true); }
+    // Older and source-built Web hosts have no public client config yet.
+    if (response.status === 404) { return null; }
+    if (response.status !== 200) { fail("invalid_response"); }
+    const document = await boundedJson(response);
+    if (!isObject(document) ||
+        document["schemaVersion"] !== "mk8dx.public-client.v1" ||
+        typeof document["websiteOrigin"] !== "string" ||
+        (document["authenticationMode"] !== undefined &&
+         document["authenticationMode"] !== "offline-invitation") ||
+        (document["productIcon"] !== undefined &&
+         (typeof document["productIcon"] !== "string" ||
+          !productIconPattern.test(document["productIcon"])))) {
+      fail("invalid_response");
+    }
+    return document;
+  };
+  const publicClientConfig = (signal?: AbortSignal): Promise<Record<string, unknown> | null> => {
+    if (publicConfig === null) {
+      const request = readPublicClientConfig(signal);
+      publicConfig = request;
+      request.catch(() => { if (publicConfig === request) { publicConfig = null; } });
+    }
+    return publicConfig;
+  };
   const signOut = async (
     signal?: AbortSignal,
     options: Readonly<{ keepRemembered?: boolean }> = {},
@@ -207,28 +252,13 @@ export function createWebAuthenticationClient(
   };
   return {
     async installationMode(signal) {
-      let response: Response;
-      try {
-        response = await fetchPort(PUBLIC_CLIENT_CONFIG_PATH, {
-          method: "GET", headers: { Accept: "application/json" },
-          credentials: "same-origin", mode: "same-origin", redirect: "error",
-          referrerPolicy: "same-origin", cache: "no-store",
-          ...(signal === undefined ? {} : { signal }),
-        });
-      } catch { fail("network_unavailable", true); }
-      // Older and source-built Web hosts have no public client config yet.
-      if (response.status === 404) { return "email-link"; }
-      if (response.status !== 200) { fail("invalid_response"); }
-      const document = await boundedJson(response);
-      if (!isObject(document) ||
-          document["schemaVersion"] !== "mk8dx.public-client.v1" ||
-          typeof document["websiteOrigin"] !== "string" ||
-          (document["authenticationMode"] !== undefined &&
-           document["authenticationMode"] !== "offline-invitation")) {
-        fail("invalid_response");
-      }
-      return document["authenticationMode"] === "offline-invitation"
+      const document = await publicClientConfig(signal);
+      return document?.["authenticationMode"] === "offline-invitation"
         ? "offline-invitation" : "email-link";
+    },
+    async productIcon(signal) {
+      const icon = (await publicClientConfig(signal))?.["productIcon"];
+      return typeof icon === "string" ? icon : null;
     },
     async session(signal) {
       // Whether someone is signed in is one question with one answer.
