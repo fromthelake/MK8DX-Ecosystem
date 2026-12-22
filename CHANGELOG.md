@@ -5,6 +5,12 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- The Android release APK carries native libraries only for ARM phones (`arm64-v8a` and `armeabi-v7a`); the x86
+  and x86_64 copies are left out, which makes the APK about 225 MB smaller (about 310 MB instead of 530 MB). An x86
+  or x86_64 device or emulator without ARM translation needs the debug APK, which keeps all four ABIs. Nothing else
+  in the app changes. The player and user guides keep the size of the published v0.2.15 APK until the next release
+  carries the smaller one.
+
 ## 0.2.15 — 2026-12-22
 
 - The browser scanner and the Android scan runtime no longer accept three kinds of wrong reading on phone photos of

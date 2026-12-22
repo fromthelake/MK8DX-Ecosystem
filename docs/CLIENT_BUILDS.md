@@ -102,6 +102,11 @@ To build a release-signed APK with your own key:
    apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
    ```
 
+The release APK carries native libraries (OpenCV, ONNX Runtime, ML Kit) only for the ARM ABIs `arm64-v8a` and
+`armeabi-v7a`, which covers phones; an x86 or x86_64 device or emulator without ARM translation cannot run it. The
+debug APK keeps all four ABIs, so emulator and device tests use the debug variant. Check the ABIs with
+`unzip -l app/build/outputs/apk/release/app-release.apk | grep "lib/"`.
+
 Without the properties the release build still succeeds but is unsigned, so an accidental unsigned release is
 obvious. An APK signed with your key and the official one cannot update each other: switching means uninstalling
 first, which removes results that were not yet sent. For a test copy next to a real app, build the debug variant
