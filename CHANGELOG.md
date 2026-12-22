@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+## 0.2.15 — 2026-12-22
+
 - The browser scanner and the Android scan runtime no longer accept three kinds of wrong reading on phone photos of
   a TV; they now show them as a best match with `?` (left out of the website handoff). Measured on a private set of
   50 phone photos of one TV: before, 7 photos accepted 15 wrong fields (a Mii read as Metal Mario or white Yoshi,
@@ -17,6 +19,7 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   - a kart or glider colour taken from the character's catalog colour counts only while that character is accepted;
   - a flag whose contrast-invariant pattern rank puts another flag clearly first needs a colour score of 0.85.
   Field semantics 0.4.3 → 0.4.4, because these decisions can change for the same input.
+- Android app 2.99.17 (build 187) carries the scan-runtime change above.
 
 ## 0.2.14 — 2026-12-20
 
