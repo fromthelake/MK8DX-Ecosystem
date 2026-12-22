@@ -104,6 +104,13 @@ android {
             if (mk8dxReleaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("mk8dxRelease")
             }
+            // Phones are ARM: the release APK carries only the two ARM native
+            // ABIs (OpenCV, ONNX Runtime, ML Kit), which removes the x86 and
+            // x86_64 copies (about 225 MB). The debug build keeps every ABI so
+            // the x86_64 emulator keeps working for device tests.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
