@@ -5,7 +5,10 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+## 0.2.17 — 2027-01-01
+
 - LiveTrial: the link in the "update available" bar opens the download page; it had no address.
+- The Android app is unchanged: 2.99.19 (build 189), the same file as in 0.2.16.
 
 ## 0.2.16 — 2027-01-01
 
