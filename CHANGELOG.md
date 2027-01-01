@@ -6,6 +6,10 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 ## Unreleased
 
 - A time that LiveTrial or the Android app sends again because the answer got lost is now confirmed instead of reported as failed. Nothing is stored twice, and different content under the same number is still refused.
+- LiveTrial: coins per lap are right when bright scenery shines through the coin counter; a short misread of six extra coins no longer counts.
+- LiveTrial: after a pause, coins and mushrooms are counted in the lap they belong to.
+- LiveTrial command line: sending a run that is on the site already answers `synced` instead of a general failure.
+- Tournament Tools guide: says when sign-in asks for the community address.
 
 ## 0.2.17 — 2027-01-01
 

@@ -18,6 +18,13 @@ def _lap_of(t_ms: int, lap_bounds: list[tuple[int, int]]) -> int:
     return len(lap_bounds)
 
 
+def _race_ms(event: dict) -> int:
+    """Where the event sits on the GAME clock (engine `_stamp_race_time`). `t` keeps
+    running during a pause, so after one it points into a later lap than the card's
+    lap times. Runs recorded before the stamp existed only have `t`."""
+    return event["race"] if event.get("race") is not None else event["t"]
+
+
 def _lap_bounds(run: dict, player: dict, n: int) -> tuple[list, bool]:
     """Race-elapsed (start, end) per lap, and whether the RESULT CARD supplied
     them. The card's per-lap times are authoritative and complete; the in-race
@@ -33,8 +40,8 @@ def _lap_bounds(run: dict, player: dict, n: int) -> tuple[list, bool]:
             t += v
         return starts, True
     events = run.get("events") or []
-    starts = [0] + [e["t"] for e in events if e["type"] == "lap"]
-    end = player.get("totalMs") or (events[-1]["t"] if events else 0)
+    starts = [0] + [_race_ms(e) for e in events if e["type"] == "lap"]
+    end = player.get("totalMs") or (_race_ms(events[-1]) if events else 0)
     return [(starts[i], starts[i + 1] if i + 1 < len(starts) else end + 1)
             for i in range(len(starts))], False
 
@@ -84,9 +91,10 @@ def run_to_submission(run: dict, *, source: str = "", captured_at_ms: int | None
     coin_events, coins_per_lap = [], [0] * n
     for e in events:
         if e["type"] == "coin":
-            lap = _lap_of(e["t"], bounds)
+            at = _race_ms(e)
+            lap = _lap_of(at, bounds)
             delta = e["to"] - e["from"]
-            coin_events.append({"timeMs": e["t"], "lap": lap, "delta": delta,
+            coin_events.append({"timeMs": at, "lap": lap, "delta": delta,
                                 "coinCountAfter": e["to"], "source": "livetrial"})
             if delta > 0 and lap <= n:
                 coins_per_lap[lap - 1] += delta
@@ -94,8 +102,9 @@ def run_to_submission(run: dict, *, source: str = "", captured_at_ms: int | None
     for e in events:
         if e["type"].startswith("mushroom_use"):
             mi += 1
-            lap = _lap_of(e["t"], bounds)
-            mush_events.append({"timeMs": e["t"], "lap": lap, "mushroomIndex": mi,
+            at = _race_ms(e)
+            lap = _lap_of(at, bounds)
+            mush_events.append({"timeMs": at, "lap": lap, "mushroomIndex": mi,
                                 "source": "livetrial"})
             if lap <= n:
                 mush_per_lap[lap - 1] += 1
