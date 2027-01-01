@@ -54,7 +54,7 @@ A aplicação oferece uma leitura mais rápida no próprio telemóvel, os teus t
 
 ### Requisitos
 
-- Android 8.0 ou mais recente; recomenda-se um telemóvel arm64. O APK de lançamento é grande (cerca de 530 MB): mantém cerca de
+- Android 8.0 ou mais recente; recomenda-se um telemóvel arm64. O APK de lançamento é grande (cerca de 310 MB): mantém cerca de
   1 GB livre durante a instalação.
 - Uma comunidade a que a aplicação consiga chegar: uma **comunidade online** com um endereço HTTPS de confiança, ou uma **instalação
   em casa ou no clube** (A2) no mesmo Wi-Fi. Um endereço local do computador (`http://127.0.0.1:…`) não funciona na aplicação.

@@ -54,7 +54,7 @@ La app ofrece un escaneo más rápido en el propio celular, tus tiempos y notifi
 
 ### Requisitos
 
-- Android 8.0 o posterior; se recomienda un celular arm64. El APK de release es grande (unos 530 MB): deja alrededor de
+- Android 8.0 o posterior; se recomienda un celular arm64. El APK de release es grande (unos 310 MB): deja alrededor de
   1 GB libre durante la instalación.
 - Una comunidad a la que la app pueda llegar: una **comunidad en línea** con una dirección HTTPS de confianza, o una **instalación de casa
   o de club** (A2) en el mismo Wi-Fi. Una dirección local de la computadora (`http://127.0.0.1:…`) no funciona en la app.

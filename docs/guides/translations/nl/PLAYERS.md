@@ -54,7 +54,7 @@ De app biedt een snellere scan op de telefoon zelf, je tijden en meldingen. Hij 
 
 ### Vereisten
 
-- Android 8.0 of nieuwer; een arm64-telefoon wordt aanbevolen. De release-APK is groot (ongeveer 530 MB): houd ongeveer
+- Android 8.0 of nieuwer; een arm64-telefoon wordt aanbevolen. De release-APK is groot (ongeveer 310 MB): houd ongeveer
   1 GB vrij tijdens het installeren.
 - Een community die de app kan bereiken: een **online community** met een vertrouwd HTTPS-adres, of een **installatie thuis of
   bij de club** (A2) op hetzelfde wifi. Een adres dat alleen op een computer zelf werkt (`http://127.0.0.1:…`), werkt niet in de app.
