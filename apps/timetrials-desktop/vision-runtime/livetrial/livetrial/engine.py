@@ -693,6 +693,11 @@ class Analyzer:
     def _cc_toggle_visible(self, frame) -> bool:
         return self.tdb.corr(frame, T + "menu_hint_cc_toggle", 1) >= self.CC_HINT_THR
 
+    # How far a track banner must beat the grey name bar of the cup, character and
+    # vehicle screens. Measured: at most 0.066 on those three screens (stills of the
+    # setup route), at least 0.179 on a held track screen (stills and 43 recordings).
+    TRACK_BANNER_MARGIN = 0.12
+
     def _menu_cc(self, frame, thr=0.72):
         """Menu-phase cc gate from the track-name BANNER alone (006 blue=150cc,
         007 red=200cc). The banner sits at the bottom on BOTH the cc-confirm
@@ -715,7 +720,10 @@ class Analyzer:
         # loses on the real confirm/ghost screen (0.70 vs 006 0.96-1.00), so
         # requiring the cc banner to beat 005 cleanly separates them. This
         # keeps the ghost-menu read (006 high, 005 low there) intact.
-        if m.corr(frame, T + "menu_banner_cup_select", 1) >= best:
+        # "Cleanly" needs a margin: the character and vehicle screens carry the
+        # same grey name bar with a driver or part name in it, and there 006 beats
+        # 005 by a hair, so "Pipe Frame" was read as the track (22 Dec 2026).
+        if best - m.corr(frame, T + "menu_banner_cup_select", 1) < self.TRACK_BANNER_MARGIN:
             return None
         return "150" if b150 >= b200 else "200"
 

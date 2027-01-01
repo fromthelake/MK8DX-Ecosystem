@@ -10,6 +10,10 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   or x86_64 device or emulator without ARM translation needs the debug APK, which keeps all four ABIs. Nothing else
   in the app changes. The player and user guides keep the size of the published v0.2.15 APK until the next release
   carries the smaller one.
+- LiveTrial no longer shows a part or driver name as the track while you choose your character and vehicle. The cup,
+  character and vehicle screens have the same name bar as the track screens, only grey, and the engine told the two
+  apart by a hair, so "Pipe Frame" or "Prancer" appeared in the live view until the track was read. A name now counts
+  as a track only when the coloured track banner clearly wins. A track that was already read stays known.
 
 ## 0.2.15 — 2026-12-22
 
