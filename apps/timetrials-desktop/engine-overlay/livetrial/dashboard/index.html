@@ -1048,7 +1048,7 @@ async function load() {
     const ub = document.getElementById("updbar");
     if (REF && REF.update && REF.update.version) {
       ub.innerHTML = `⬆ ${esc(T("updAvail")(REF.update.version))}${REF.update.releasedOn ? " · " + esc(REF.update.releasedOn) : ""}`
-        + `<a href"${esc(REF.update.downloadUrl || "https://example.invalid/?apps=1")}" target="_blank" rel="noopener">${esc(T("updGet"))}</a>`;
+        + `<a href="${esc(REF.update.downloadUrl || "https://example.invalid/?apps=1")}" target="_blank" rel="noopener">${esc(T("updGet"))}</a>`;
       ub.style.display = "block";
     } else { ub.style.display = "none"; }
   } catch (e) { /* the engine may predate api/reference; the page works without it */ }
