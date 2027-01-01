@@ -10,6 +10,7 @@ import {
   type TimeTrialLoadout,
   type TimeTrialRevisionPersistenceInput,
   type TimeTrialSubmissionState,
+  type TimeTrialSubmissionV1,
   type TimeTrialWriteRepository,
   type TimeTrialWriteTransaction,
 } from "./submission-service.js";
@@ -40,6 +41,13 @@ interface FirstRevisionRow extends RowDataPacket {
 
 interface InternalIdRow extends RowDataPacket {
   internalId: unknown;
+}
+
+interface StoredLapRow extends RowDataPacket {
+  lapNumber: unknown;
+  timeMs: unknown;
+  coinsCollected: unknown;
+  mushroomsUsed: unknown;
 }
 
 interface PublicationRevisionRow extends RowDataPacket {
@@ -213,6 +221,59 @@ export class MysqlTimeTrialWriteTransaction implements TimeTrialWriteTransaction
     if (result.affectedRows !== 1) {
       throw new TimeTrialPersistenceError("Time Trial submission was not inserted");
     }
+  }
+
+  public async isStoredRevision(submission: TimeTrialSubmissionV1): Promise<boolean> {
+    const loadout = submission.loadout;
+    const [rows] = await this.connection.execute<InternalIdRow[]>(
+      `SELECT revision.time_trial_submission_revision_id AS internalId
+       FROM time_trial_submission_revisions AS revision
+       INNER JOIN time_trial_submissions AS submission
+         ON submission.time_trial_submission_id = revision.time_trial_submission_id
+       WHERE submission.public_id = ? AND revision.revision_number = ?
+         AND revision.mode_cc = ? AND revision.track_id = ? AND revision.total_time_ms = ?
+         AND revision.observed_player_name <=> ?
+         AND revision.character_id <=> ? AND revision.character_variant_id <=> ?
+         AND revision.body_id <=> ? AND revision.body_variant_id <=> ?
+         AND revision.tire_id <=> ?
+         AND revision.glider_id <=> ? AND revision.glider_variant_id <=> ?
+         AND revision.country_id <=> ? AND revision.source_kind = ?
+         AND revision.producer_version <=> ? AND revision.local_record_id <=> ?
+         AND revision.occurred_at_ms <=> ? AND revision.captured_at_ms <=> ?
+         AND revision.created_at_ms = ?`,
+      [
+        submission.submissionId, submission.revision,
+        submission.mode, submission.trackId, submission.totalTimeMs,
+        submission.observedPlayerName ?? null,
+        loadout?.characterId ?? null, loadout?.characterVariantId ?? null,
+        loadout?.bodyId ?? null, loadout?.bodyVariantId ?? null,
+        loadout?.tireId ?? null,
+        loadout?.gliderId ?? null, loadout?.gliderVariantId ?? null,
+        submission.countryId ?? null, submission.source.kind,
+        submission.source.producerVersion ?? null, submission.source.localRecordId ?? null,
+        submission.timestamps.occurredAtMs ?? null, submission.timestamps.capturedAtMs ?? null,
+        submission.timestamps.createdAtMs,
+      ],
+    );
+    const row = singleRow(rows, "stored Time Trial revision");
+    if (row === null) {
+      return false;
+    }
+    const [laps] = await this.connection.execute<StoredLapRow[]>(
+      `SELECT lap_number AS lapNumber, time_ms AS timeMs,
+              coins_collected AS coinsCollected, mushrooms_used AS mushroomsUsed
+       FROM time_trial_laps WHERE time_trial_submission_revision_id = ? ORDER BY lap_number`,
+      [safeInteger(row.internalId, "TimeTrialSubmissionRevision.internalId", 1)],
+    );
+    const same = (stored: unknown, sent: number | undefined): boolean =>
+      stored === null ? sent === undefined : Number(stored) === sent;
+    const sent = [...submission.laps].sort((a, b) => a.lapNumber - b.lapNumber);
+    return laps.length === sent.length && sent.every((lap, index) => {
+      const stored = laps[index];
+      return stored !== undefined && same(stored.lapNumber, lap.lapNumber) &&
+        same(stored.timeMs, lap.timeMs) && same(stored.coinsCollected, lap.coinsCollected) &&
+        same(stored.mushroomsUsed, lap.mushroomsUsed);
+    });
   }
 
   public async insertRevision(input: TimeTrialRevisionPersistenceInput): Promise<void> {
