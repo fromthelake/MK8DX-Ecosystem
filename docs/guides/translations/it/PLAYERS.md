@@ -54,7 +54,7 @@ L'app offre una scansione più veloce direttamente sul telefono, i tuoi tempi e 
 
 ### Requisiti
 
-- Android 8.0 o più recente; è consigliato un telefono arm64. L'APK di rilascio è grande (circa 530 MB): durante l'installazione tieni
+- Android 8.0 o più recente; è consigliato un telefono arm64. L'APK di rilascio è grande (circa 310 MB): durante l'installazione tieni
   liberi circa 1 GB.
 - Una community che l'app possa raggiungere: una **community online** con un indirizzo HTTPS attendibile, oppure un'**installazione a casa
   o al club** (A2) sulla stessa rete Wi-Fi. Un indirizzo locale del computer (`http://127.0.0.1:…`) non funziona nell'app.

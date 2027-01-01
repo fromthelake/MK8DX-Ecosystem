@@ -57,7 +57,7 @@ L'application propose un scan plus rapide sur le téléphone lui-même, tes temp
 
 ### Configuration requise
 
-- Android 8.0 ou plus récent ; un téléphone arm64 est recommandé. L'APK de release est volumineux (environ 530 Mo) :
+- Android 8.0 ou plus récent ; un téléphone arm64 est recommandé. L'APK de release est volumineux (environ 310 Mo) :
   garde environ 1 Go libre pendant l'installation.
 - Une communauté que l'application peut joindre : une **communauté en ligne** avec une adresse HTTPS de confiance, ou une
   **installation à la maison ou au club** (A2) sur le même Wi-Fi. Une adresse locale à un ordinateur (`http://127.0.0.1:…`) ne fonctionne pas dans l'application.

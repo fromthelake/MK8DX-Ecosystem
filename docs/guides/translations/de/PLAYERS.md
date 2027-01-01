@@ -58,7 +58,7 @@ Die App bietet einen schnelleren Scan direkt auf dem Handy, deine Zeiten und Ben
 
 ### Voraussetzungen
 
-- Android 8.0 oder neuer; ein arm64-Handy wird empfohlen. Das Release-APK ist groß (etwa 530 MB): Halte während der
+- Android 8.0 oder neuer; ein arm64-Handy wird empfohlen. Das Release-APK ist groß (etwa 310 MB): Halte während der
   Installation etwa 1 GB frei.
 - Eine Community, die die App erreichen kann: eine **Online-Community** mit einer vertrauenswürdigen HTTPS-Adresse
   oder eine **Installation zu Hause oder im Verein** (A2) im selben WLAN. Eine computerlokale Adresse
