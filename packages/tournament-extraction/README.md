@@ -66,7 +66,7 @@ python packages/tournament-extraction/python/src/mk8dx_tournament_extraction/set
 python -m pip install -e 'packages/tournament-extraction/python[vision]'
 ```
 
-This installs torch 2.15.0 / torchvision 0.29.2 from PyTorch's `cu132` index
+This installs torch 2.16.0 / torchvision 0.29.2 from PyTorch's `cu132` index
 on NVIDIA hardware whose driver supports CUDA 13.2, or the CPU index otherwise.
 `--mode cpu` explicitly selects CPU; omit `--install` to inspect the selection
 without installing. Run this inside the intended virtual environment, before
@@ -84,7 +84,8 @@ project neither builds nor tests one.
 
 The selector (`setup_torch.py`, modes `auto`, `cuda`, `cpu`, `rocm-experimental`,
 `mps-experimental`) decides per platform. No CUDA Toolkit is needed: the CUDA
-PyTorch wheels bring their own CUDA libraries and only need the NVIDIA driver.
+PyTorch wheels bring or install (on Windows from PyPI, since 2.16) their own CUDA
+libraries and only need the NVIDIA driver.
 
 - **Windows with an NVIDIA card:** install a current NVIDIA driver; `nvidia-smi`
   must show `CUDA Version: 13.2` or higher. `auto` then installs the `cu132` build.
@@ -108,7 +109,7 @@ Check the result in the same environment:
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-`2.15.0+cu132 True` means OCR will run on the NVIDIA card; the analysis log then
+`2.16.0+cu132 True` means OCR will run on the NVIDIA card; the analysis log then
 shows `OCR backend: cuda`. `MK8_EASYOCR_GPU_MODE=cpu` forces CPU OCR with a CUDA
 build installed. Recorded-video analysis from source is verified on Windows; the
 selector supports Linux and macOS, but no end-to-end run there has been recorded.

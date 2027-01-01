@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass
 from typing import Iterable
 
 
-TORCH_VERSION = "2.15.0"
+TORCH_VERSION = "2.16.0"
 TORCHVISION_VERSION = "0.29.2"
 CPU_SUFFIX = "cpu"
 CUDA_SUFFIX = "cu132"

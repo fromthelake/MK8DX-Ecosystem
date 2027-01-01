@@ -15,7 +15,7 @@ local extraction needs no account.
    model the readers use (English, Latin script, Cyrillic, Japanese, Korean, simplified
    and traditional Chinese), so after the install processing works offline. Review
    `install.log` if setup fails.
-   PyTorch 2.15 uses CUDA 13.2. If `nvidia-smi` reports an older CUDA version,
+   PyTorch 2.16 uses CUDA 13.2. If `nvidia-smi` reports an older CUDA version,
    automatic setup selects CPU. Forcing CUDA then stops with a driver message;
    update the NVIDIA driver and select `auto` to enable CUDA again.
 3. For a recorded video, drop an `.mp4` or `.mkv` onto
@@ -59,8 +59,8 @@ the Tournament Analysis window. The graphics card was busy only while the text w
 
 ### Using an NVIDIA graphics card
 
-You do not install CUDA yourself. The CUDA build of PyTorch that the installer downloads carries its own CUDA
-libraries; it only needs a recent NVIDIA driver.
+You do not install CUDA yourself. The installer downloads the CUDA build of PyTorch and, from PyPI, the NVIDIA
+libraries it needs; you only need a recent NVIDIA driver.
 
 1. Install or update the NVIDIA driver (from nvidia.com or the NVIDIA app). Open PowerShell and run `nvidia-smi`:
    the top right must show `CUDA Version: 13.2` or higher.
