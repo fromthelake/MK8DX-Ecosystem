@@ -1,9 +1,11 @@
 """Check that a release ZIP will start the images it actually contains."""
 
 import hashlib
+import os
 import shutil
 import subprocess
 import tempfile
+import textwrap
 import unittest
 import zipfile
 from pathlib import Path
@@ -48,6 +50,60 @@ class PackagedGuidesTest(unittest.TestCase):
         workflow = (host_bundle.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn('cp "$folder/MK8DX_User_Guide.txt" "MK8DX_User_Guide_${locale}.txt"', workflow)
         self.assertIn('cp "$folder/MK8DX_User_Guide_${locale}.docx" .', workflow)
+
+
+def _bash():
+    """A POSIX bash: on Windows the one of Git, never the WSL launcher that `bash` may name there."""
+    git = shutil.which("git")
+    if os.name == "nt" and git:
+        return next((str(p / "bin/bash.exe") for p in Path(git).resolve().parents if (p / "bin/bash.exe").is_file()), None)
+    return shutil.which("bash")
+
+
+class ReleaseImagePushTest(unittest.TestCase):
+    """The push step of release.yml itself, run with a stand-in for docker and without real pauses."""
+
+    def push(self, failures):
+        workflow = (host_bundle.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        start = workflow.index("            push_image() {")
+        end = workflow.index("          fi\n", workflow.index('echo "web_digest=', start))
+        script = "\n".join([
+            "set -euo pipefail",
+            "images=(registry/api:v1 registry/web:v1)",
+            'sleep() { echo "sleep $1"; }',
+            "docker() {",
+            '  if [ "$1" = push ]; then',
+            '    echo "push $2"; pushes=$((${pushes:-0} + 1))',
+            f'    [ "$pushes" -gt {failures} ] || {{ echo "unknown blob"; return 1; }}',
+            '    pushed="${pushed:-} $2"',
+            '  else case "${pushed:-}" in',
+            '    *"${@: -1}"*) echo "${@: -1}@sha256:of-${@: -1}";;',
+            '    *) echo "not pushed: ${@: -1}" >&2; return 1;; esac; fi',
+            "}",
+            'GITHUB_OUTPUT="$PWD/output"',
+            textwrap.dedent(workflow[start:end]),
+        ])
+        with tempfile.TemporaryDirectory() as temporary:
+            # $(docker image inspect) runs in a subshell that still sees `pushed`
+            done = subprocess.run([_bash(), "-s"], input=script.encode(), cwd=temporary, capture_output=True)
+            output = Path(temporary, "output")
+            return done.returncode, done.stdout.decode(), output.read_text() if output.exists() else ""
+
+    def test_a_push_that_fails_for_a_while_is_repeated_and_gives_the_pushed_digests(self):
+        code, log, output = self.push(failures=2)
+        self.assertEqual(0, code, log)
+        self.assertEqual(3, log.count("push registry/api:v1\n"))
+        self.assertEqual(1, log.count("push registry/web:v1\n"))
+        self.assertEqual(["sleep 20", "sleep 40"], [x for x in log.splitlines() if x.startswith("sleep")])
+        self.assertEqual("api_digest=sha256:of-registry/api:v1\nweb_digest=sha256:of-registry/web:v1\n", output)
+
+    def test_a_push_that_keeps_failing_stops_the_release_without_a_digest(self):
+        code, log, output = self.push(failures=99)
+        self.assertNotEqual(0, code)
+        self.assertEqual(5, log.count("push registry/api:v1\n"))
+        self.assertNotIn("push registry/web:v1\n", log)
+        self.assertIn("::error::", log)
+        self.assertEqual("", output)
 
 
 class HostBundleArchiveLayoutTest(unittest.TestCase):

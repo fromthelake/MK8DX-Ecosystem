@@ -84,7 +84,8 @@ development release after tagging.
 Pushing a tag `v*` runs `.github/workflows/release.yml`. It first checks that the tagged commit passed `Verify`,
 then builds every client, source and server package (including the five A2 packages) from that exact commit. The Web and API images receive tags
 derived from the release version (`ghcr.io/fromthelake/mk8dx-{web,api}:<tag>-amd64`) and are also included in
-the host ZIP for offline installation. The workflow pushes those two images to GHCR, generates an SPDX SBOM,
+the host ZIP for offline installation. The workflow pushes those two images to GHCR (at most five attempts per image, with a
+growing pause; after the fifth it fails), generates an SPDX SBOM,
 attests the exact release-asset bytes, writes `SHA256SUMS.txt` and `manifest.json`, and opens a **draft** release.
 The signing key stays only on the maintainer's computer; CI's debug APK is not the stable phone package.
 `workflow_dispatch` builds the same package types as a dry run, with no tag, image push or release.

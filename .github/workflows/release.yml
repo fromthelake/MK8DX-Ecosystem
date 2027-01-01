@@ -231,8 +231,22 @@ jobs:
           docker save --output "$RUNNER_TEMP/images/container-images-$ARCH.tar" "${images[0]}" "${images[1]}"
           if [ "$ARCH" = amd64 ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
             echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-            docker push "${images[0]}"
-            docker push "${images[1]}"
+            # GHCR sometimes refuses a push with "unknown blob" and accepts the same push later. Only the push is
+            # repeated, never the build, so the digests below belong to the image in the saved tar.
+            push_image() {
+              local attempt
+              for attempt in 1 2 3 4 5; do
+                if docker push "$1"; then return 0; fi
+                if [ "$attempt" -lt 5 ]; then
+                  echo "::warning::docker push $1 failed (attempt $attempt of 5); next attempt in $((attempt * 20)) seconds"
+                  sleep "$((attempt * 20))"
+                fi
+              done
+              echo "::error::docker push $1 failed 5 times"
+              return 1
+            }
+            push_image "${images[0]}"
+            push_image "${images[1]}"
             api_digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "${images[0]}")
             web_digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "${images[1]}")
             echo "api_digest=${api_digest##*@}" >> "$GITHUB_OUTPUT"
