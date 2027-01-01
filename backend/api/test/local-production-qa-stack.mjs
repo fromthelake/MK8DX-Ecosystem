@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { createServer as createHttpServer, request as createHttpRequest } from "node:http";
 
 import mysql from "mysql2/promise";
-import webPush from "web-push";
+import * as webPush from "web-push";
 
 import { AuthenticationSubjectHmacProtector } from
   "../dist/authentication/authentication-subject-hmac-protector.js";
@@ -31,6 +31,7 @@ import { MysqlTournamentOperatorCapabilityRepository } from
   "../dist/tournaments/mysql-tournament-operator-capability-repository.js";
 import { createPasswordlessHostedRuntime } from
   "../dist/composition/hosted-runtime.js";
+import { loadStaticWebOptions } from "../dist/composition/hosted-server.js";
 import { ClaimLifecycleService } from
   "../dist/identity/claim-lifecycle-service.js";
 import { MysqlClaimWriteRepository } from
@@ -657,7 +658,14 @@ async function main() {
   writeFileSync(magicLinkLog, "", { flag: "wx" });
 
   // /client-config.json comes from the API itself, as on the hosted host.
-  const staticWebFiles = await loadStaticWebFiles(webRoot);
+  // The product icon and App Link certificate use Production's setting names and checks.
+  const staticWebFiles = await loadStaticWebFiles(webRoot, loadStaticWebOptions({
+    ...process.env, MK8DX_HOSTED_STATIC_WEB_ROOT: webRoot,
+  }));
+  const worldRecordRefresh = process.env.MK8DX_HOSTED_WORLD_RECORD_REFRESH ?? "false";
+  if (worldRecordRefresh !== "true" && worldRecordRefresh !== "false") {
+    fail("MK8DX_HOSTED_WORLD_RECORD_REFRESH must be true or false");
+  }
   const runtime = await createPasswordlessHostedRuntime({
     core: {
       mysql: mysqlConfig,
@@ -703,6 +711,7 @@ async function main() {
     ...(webPushKeys === null ? {} : { webPush: webPushKeys }),
     staticWeb: { files: staticWebFiles, origin: baseUrl },
     gameAssets: { rootDirectory: gameAssetRoot },
+    ...(worldRecordRefresh === "true" ? { worldRecordRefresh: true } : {}),
   }, () => ({
     async verify() {},
     async sendMagicLink(message) {
