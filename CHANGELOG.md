@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- A time that LiveTrial or the Android app sends again because the answer got lost is now confirmed instead of reported as failed. Nothing is stored twice, and different content under the same number is still refused.
+
 ## 0.2.17 — 2027-01-01
 
 - LiveTrial: the link in the "update available" bar opens the download page; it had no address.

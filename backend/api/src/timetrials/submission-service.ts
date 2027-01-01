@@ -287,6 +287,11 @@ export interface TimeTrialWriteTransaction {
    * rest of the transaction. A store without it cannot accept a revision of an existing submission.
    */
   accountHoldsVerifiedClaimForUpdate?(userAccountId: string, playerId: string): Promise<boolean>;
+  /**
+   * Whether the stored revision with this number holds exactly what is sent again. Optional: a store
+   * without it answers a repeated revision with a conflict.
+   */
+  isStoredRevision?(submission: TimeTrialSubmissionV1): Promise<boolean>;
   insertSubmission(submissionId: string, firstCreatedAtMs: number): Promise<void>;
   insertRevision(input: TimeTrialRevisionPersistenceInput): Promise<void>;
   // ADR-0225 amendment. Optional so stores without carried originals (tests, the scan-test path)
@@ -746,6 +751,12 @@ export class TimeTrialSubmissionService {
       if (current !== null) {
         // Decided before the revision number, so a stranger learns nothing from guessing it.
         await requireRevisionOwner(current, input, context, transaction);
+        // A client that lost the acknowledgement sends the same revision again. It is stored already,
+        // so the owner gets the same answer and nothing is written; any difference stays a conflict.
+        if (input.carriedFrom === undefined && input.revision === current.latestRevision &&
+            await transaction.isStoredRevision?.(input) === true) {
+          return { submissionId: input.submissionId, revision: input.revision };
+        }
       }
       if (current === null) {
         if (input.revision !== 1) {

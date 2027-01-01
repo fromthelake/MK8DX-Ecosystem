@@ -260,10 +260,23 @@ integration("a native Time Trial revision cannot take over another Player's subm
     const created = await post("a", submission(ids.a, players.a, 1, 100_000));
     expect(created.statusCode).toBe(201);
     expect(created.json()).toEqual({ submissionId: ids.a, revision: 1 });
-    // A queue that lost the acknowledgement re-sends the same revision: the same conflict as before.
+    // A queue that lost the acknowledgement re-sends the same revision: the same answer, nothing written.
+    const stored = await snapshot(ids.a);
     const resent = await post("a", submission(ids.a, players.a, 1, 100_000));
-    expect(resent.statusCode).toBe(409);
-    expect(resent.json()).toMatchObject({ code: "time_trial_revision_conflict" });
+    expect(resent.statusCode).toBe(201);
+    expect(resent.json()).toEqual({ submissionId: ids.a, revision: 1 });
+    expect(await snapshot(ids.a)).toEqual(stored);
+    // The same number with other content (a time, or only a coin count) stays a conflict.
+    const other = submission(ids.a, players.a, 1, 100_000);
+    for (const changed of [
+      submission(ids.a, players.a, 1, 99_999),
+      { ...other, laps: other.laps.map((lap) => ({ ...lap, coinsCollected: 1 })) },
+    ]) {
+      const refused = await post("a", changed);
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json()).toMatchObject({ code: "time_trial_revision_conflict" });
+    }
+    expect(await snapshot(ids.a)).toEqual(stored);
     const revised = await post("a", submission(ids.a, players.a, 2, 99_000));
     expect(revised.statusCode).toBe(201);
     expect(revised.json()).toEqual({ submissionId: ids.a, revision: 2 });

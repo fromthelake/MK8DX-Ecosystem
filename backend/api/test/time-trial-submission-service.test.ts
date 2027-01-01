@@ -144,6 +144,11 @@ class SyntheticStore implements TimeTrialWriteRepository, TimeTrialWriteTransact
     return this.verifiedClaims.has(`${userAccountId}|${claimedPlayerId}`);
   }
 
+  async isStoredRevision(submission: TimeTrialSubmissionV1): Promise<boolean> {
+    const { playerReference: _player, evidence: _evidence, ...fields } = submission;
+    return this.writes.some((write) => JSON.stringify(write.submission) === JSON.stringify(fields));
+  }
+
   async insertSubmission(submissionId: string, firstCreatedAtMs: number): Promise<void> {
     this.insertSubmissionCount += 1;
     this.submissions.set(submissionId, {
@@ -364,6 +369,24 @@ describe("Time Trial submission application service", () => {
 
     await expect(service.submit(input)).rejects.toBeInstanceOf(TimeTrialSubmissionError);
     expect(store.transactionCount).toBe(0);
+  });
+
+  it("gives the owner the same answer when a stored revision is sent again unchanged", async () => {
+    const { service, store } = harness();
+    const input: TimeTrialSubmissionV1 = {
+      ...scanSubmission(),
+      playerReference: { namespace: "player", value: playerId },
+    };
+    const first = await service.submit(input, ownerContext);
+    await expect(service.submit(input, ownerContext)).resolves.toEqual(first);
+    expect(store.writes).toHaveLength(1);
+    await expect(service.submit({ ...input, countryId: "country.be" }, ownerContext)).rejects
+      .toMatchObject({ code: "revision_conflict" });
+    await expect(service.submit(input, otherContext)).rejects
+      .toMatchObject({ code: "submission_forbidden" });
+    await service.submit({ ...input, revision: 2 }, ownerContext);
+    await expect(service.submit(input, ownerContext)).rejects.toMatchObject({ code: "revision_conflict" });
+    expect(store.writes).toHaveLength(2);
   });
 
   it("requires revision 1 for a new submission and strict next revisions thereafter", async () => {
