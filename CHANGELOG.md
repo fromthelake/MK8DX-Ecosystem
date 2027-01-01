@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- LiveTrial: the link in the "update available" bar opens the download page; it had no address.
+
 ## 0.2.16 — 2027-01-01
 
 - **The Tournament tools install again.** The Windows packages of v0.2.13, v0.2.14 and v0.2.15 stopped with
