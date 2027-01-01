@@ -14,6 +14,11 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
   character and vehicle screens have the same name bar as the track screens, only grey, and the engine told the two
   apart by a hair, so "Pipe Frame" or "Prancer" appeared in the live view until the track was read. A name now counts
   as a track only when the coloured track banner clearly wins. A track that was already read stays known.
+- Tournament tools: PyTorch 2.15.0 → 2.16.0 (torchvision stays 0.29.2), filelock 4.7.0, imageio 2.39.0 and PyYAML
+  6.0.5. On six whole tournament recordings (71 races) the results are identical to those with 2.15, on an NVIDIA card,
+  and for one of them also on the processor. With an NVIDIA card on Windows, the installer now also downloads NVIDIA's
+  CUDA libraries from PyPI as separate packages, because PyTorch no longer includes them in its own download. A new
+  test fails when the PyTorch versions in the package, the lock file and the installer's selector differ.
 
 ## 0.2.15 — 2026-12-22
 

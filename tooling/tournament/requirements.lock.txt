@@ -11,15 +11,18 @@
 # torch/torchvision base versions constrain both CPU and CUDA local versions.
 # The source-backed hardware selector installs the exact +cpu/+cu132 wheels from
 # the official PyTorch index BEFORE resolving this closure. Keep these base pins
-# in sync with mk8dx_tournament_extraction/setup_torch.py.
+# in sync with mk8dx_tournament_extraction/setup_torch.py; tooling/tests/test_tournament_torch_pins.py checks it.
+# Since torch 2.16 the Windows CUDA wheel also installs NVIDIA's runtime packages from PyPI (cuda-toolkit 13.2.2,
+# nvidia-*, cuda-pathfinder). They are not listed here because this file also serves CPU installs, which do not
+# need them; torch itself pins them, except cuda-pathfinder and nvidia-nvjitlink (a version range).
 #
 # Installed by tools/mk8dx_tools_setup.py via `pip install -r ... -c ...`; the package's
 # own wheels (mk8dx-tournament-*) are installed from the wheels/ folder, not from PyPI.
 easyocr==1.7.2
 et_xmlfile==2.0.0
-filelock==4.5.3
+filelock==4.7.0
 fsspec==2026.9.0
-imageio==2.38.2
+imageio==2.39.0
 jellyfish==1.3.0
 Jinja2==3.1.6
 lazy-loader==0.6
@@ -45,7 +48,7 @@ PySide6_WebEngine==6.12.1.140
 python-bidi==0.6.12
 python-dateutil==4.0.0
 pytz==2026.6
-PyYAML==6.0.4
+PyYAML==6.0.5
 scikit-image==0.26.0
 scipy==1.18.1
 setuptools==84.2.1
@@ -55,7 +58,7 @@ six==1.17.0
 sympy==1.14.0
 textdistance==4.6.3
 tifffile==2026.12.12
-torch==2.15.0
+torch==2.16.0
 torchvision==0.29.2
 typing_extensions==4.16.0
 tzdata==2026.6
