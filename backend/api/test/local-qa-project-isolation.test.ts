@@ -23,7 +23,7 @@ describe("isolated local Compose installation", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 30_000); // two cold Python starts; 5 s is too little on a busy CI runner
 
   it("keeps databases unexposed and mounts only the generated operator file", () => {
     const compose = readFileSync(resolve("../../compose.yaml"), "utf8");
