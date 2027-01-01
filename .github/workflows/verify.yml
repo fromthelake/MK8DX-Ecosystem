@@ -289,6 +289,8 @@ jobs:
           $pytest = (Select-String -Path requirements-dev.txt -Pattern '^pytest==').Line
           python -m pip install --disable-pip-version-check --only-binary=:all: --find-links $wheels -r $noGui -c $lock mk8dx-tournament-connected 'mk8dx-tournament-extraction[vision]' mk8dx-tournament-processor mk8dx-tournament-live mk8dx-icon-matcher $pytest
           python -m pip check
+          # 4. The closure the installer really asks for, with the Qt GUI: resolved only, so a conflict fails here.
+          python -m pip install --disable-pip-version-check --dry-run --quiet --only-binary=:all: --find-links $wheels -r $lock -c $lock mk8dx-tournament-connected 'mk8dx-tournament-extraction[vision]' 'mk8dx-tournament-processor[gui]' 'mk8dx-tournament-live[gui]' mk8dx-icon-matcher
           python -c "import cv2, numpy, pandas, torch, easyocr, openpyxl, mk8dx_tournament_extraction, tournament_processor, live_processor; print('pandas', pandas.__version__, 'numpy', numpy.__version__, 'torch', torch.__version__)"
       - name: Tournament tests and the recorded post-analysis smoke
         shell: pwsh

@@ -5,6 +5,10 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- **The Tournament tools install again.** The Windows packages of v0.2.13, v0.2.14 and v0.2.15 stopped with
+  `ResolutionImpossible`: the lock file asked for PySide6 6.12.1 and the two programs for 6.12.0. Use this release
+  instead; an installation that already works is not affected. CI now resolves the full installation including the
+  windows, and a test compares every exact version of the packages with the lock file.
 - The Android release APK carries native libraries only for ARM phones (`arm64-v8a` and `armeabi-v7a`); the x86
   and x86_64 copies are left out, which makes the APK about 225 MB smaller (about 310 MB instead of 530 MB). An x86
   or x86_64 device or emulator without ARM translation needs the debug APK, which keeps all four ABIs. Nothing else

@@ -37,7 +37,7 @@ is `docs/product/USING_MK8DX_TOURNAMENT_TOOLS.md`.
 `TournamentAnalysis.cmd` (or `python -m tournament_processor.gui`, console script
 `mk8dx-tournament-analysis`) opens **MK8DX Tournament Analysis** for nights that
 ran without Tournament Live. The Qt window (`tournament_processor/qt/`, needs the
-`gui` extra: PySide6 6.12.0) is a port of the MK8DX Live Video Processor post-analysis GUI:
+`gui` extra: PySide6 6.12.1) is a port of the MK8DX Live Video Processor post-analysis GUI:
 banner, numbered steps, live ANSI-coloured log, Rainbow Road progress bar and
 start-light status. Without PySide6, or with `--classic-gui`, the Tkinter window
 in `gui_classic.py` opens instead (as Tournament Live's `run_gui` does).
