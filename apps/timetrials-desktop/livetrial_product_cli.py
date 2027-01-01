@@ -872,6 +872,15 @@ def main(
                 result = host.request_retry(arguments.entry_key)
                 print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
                 return 0
+            if selected["state"]["state"] == "synced":
+                # Already on the site: say so, as the list does, instead of a general failure.
+                print(
+                    json.dumps(
+                        {"entryKey": arguments.entry_key, "state": "synced"},
+                        separators=(",", ":"),
+                    )
+                )
+                return 0
             resolution = owning_slot(
                 directory,
                 owners,

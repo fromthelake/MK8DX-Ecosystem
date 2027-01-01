@@ -1,6 +1,6 @@
 # Tournament Tools: local installation
 
-For the complete prebuilt-client route, open `MK8DX_Handleiding_NL.txt` or `MK8DX_User_Guide_EN.txt` from the same release as this package. In a source checkout, see the [Tournament Directors guide](../guides/TOURNAMENT_DIRECTORS.md). `TournamentConnect.cmd sign-in` asks for your community address on first use: local loopback HTTP for a one-computer test, or trusted HTTPS for a remote site. `TournamentConnect.cmd server` shows or changes it. Accounts and waiting uploads are kept per community.
+For the complete prebuilt-client route, open `MK8DX_Handleiding_NL.txt` or `MK8DX_User_Guide_EN.txt` from the same release as this package. In a source checkout, see the [Tournament Directors guide](../guides/TOURNAMENT_DIRECTORS.md). A package made for one community signs in there; the general package asks for your community address the first time you run `TournamentConnect.cmd sign-in`: local loopback HTTP for a one-computer test, or trusted HTTPS for a remote site. `TournamentConnect.cmd server` shows or changes it. Accounts and waiting uploads are kept per community.
 
 The Windows package contains the four application wheels, distinct live and
 recorded recognition assets, the schema-9 display collection and a pinned

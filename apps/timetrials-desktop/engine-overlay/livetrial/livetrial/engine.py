@@ -100,6 +100,11 @@ REPLAY_ARM_WINDOW_MS = 30000
 # race HUD stays gone this long after the menu closed.
 REPLAY_CHOICE_WINDOW_MS = 15000
 REPLAY_QUIT_CONFIRM_MS = 1500
+# How long a new coin count must stay readable before it is an event; a rise of
+# more than COIN_STEP_MAX at once is more likely a misread and waits longer.
+COIN_HOLD_MS = 130
+COIN_STEP_MAX = 3
+COIN_JUMP_HOLD_MS = 1000
 # A frame or two without the menu (a row change) does not close it.
 REPLAY_MENU_GONE_MS = 400
 # The panel is read at most this often while the ghost menu is up; a full
@@ -1286,8 +1291,14 @@ class Analyzer:
         # ~0.2 margin, so a plain read suffices. TIME-based debounce (~130ms) so
         # live frame drops don't stretch the hold and miss quick pickups.
         # (`val` was read at the top of the frame.)
+        #
+        # Bright scenery behind the transparent counter can light one segment:
+        # on Water Park a 3 read as 9 for 230 ms and counted as six coins. Coins
+        # come in one to three at a time, so a bigger jump has to stay on screen
+        # longer before it counts.
         if val is not None:
-            if self._debounced_ms("coins", val, ms, 130) == val and val != r["coins"]:
+            hold = COIN_JUMP_HOLD_MS if val - r["coins"] > COIN_STEP_MAX else COIN_HOLD_MS
+            if self._debounced_ms("coins", val, ms, hold) == val and val != r["coins"]:
                 # dated to when the counter CHANGED, not to when 130 ms of it
                 # had convinced us — the difference is visible against the
                 # race clock on screen
