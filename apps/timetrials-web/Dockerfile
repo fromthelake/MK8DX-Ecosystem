@@ -1,4 +1,4 @@
-FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS build
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /build/apps/timetrials-web
 COPY apps/timetrials-web/package.json apps/timetrials-web/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -10,7 +10,7 @@ COPY packages/assets/web-asset-selection-v1.json /build/packages/assets/web-asse
 COPY tooling/assets/materialize_collection.mjs /build/tooling/assets/materialize_collection.mjs
 RUN node /build/tooling/assets/materialize_collection.mjs web /build/web-assets
 
-FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS scanner
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS scanner
 WORKDIR /build/apps/timetrials-scanner-web
 COPY apps/timetrials-scanner-web/package.json apps/timetrials-scanner-web/package-lock.json ./
 RUN npm ci --ignore-scripts
