@@ -5,7 +5,7 @@ services:
     # tar and start it by tag: tooling/release/host_bundle.py checks the digest and drops it there.
     # MySQL 9.7 LTS. An existing 8.4 data volume is upgraded in place on first start; that cannot be undone,
     # so an update takes a verified backup first and a rollback restores that backup (docs/OPERATIONS.md).
-    image: mysql:9.7.4@sha256:1f2ca53a9e94ff9f1f313099fa7dc7fb2f72e180ca5b2ef83574031e451bbbf1
+    image: mysql:9.7.4@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96
     environment:
       MYSQL_DATABASE: ${MK8DX_DATABASE:?}
       MYSQL_USER: ${MK8DX_DATABASE_USER:?}
