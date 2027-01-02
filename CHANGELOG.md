@@ -5,10 +5,13 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+## 0.2.19 — 2027-01-02
+
 - Restoring a backup now says that the nightly automatic backup is off in the restored installation, and how to turn it on (A1, A3, B1, B2).
 - The nightly backup job of A1, A3 and B1 carries the installation it belongs to, as in A2. Two copies of one installation on a computer no longer take over each other's job; the old job is replaced when you update.
 - Every installation counts and removes only its own automatic backups. Until now a restored A3 or B2 copy shared the original's backup folder and its limit, and two A2 installations for one user shared the newest seven; A2 could also remove a backup that another installation on that computer had made by hand in the same folder. New backup folders carry the installation's number in their name; existing backups stay valid and keep counting.
 - The start window shows the version of the package.
+- The Android app is unchanged: 2.99.19 (build 189), the same file as in 0.2.18.
 
 ## 0.2.18 — 2027-01-02
 
