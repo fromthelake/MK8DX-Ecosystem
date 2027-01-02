@@ -46,7 +46,10 @@ else
 fi
 tagline=$(ui_t 'community server')
 if [ -f images/images.json ] && grep -q '"qaOfflineCandidate": true' images/images.json; then tagline=$(ui_t 'home & club LAN'); fi
-ui_header "$tagline"
+# The release this package was made for; empty in a source checkout.
+revision=
+if [ -f PACKAGE_MANIFEST.json ]; then revision=$(sed -n 's/^  "revision": "\([^"]*\)".*/\1/p' PACKAGE_MANIFEST.json | head -n 1); fi
+ui_header "$tagline" "$revision"
 ui_start
 ui_lap 1/4 "$(ui_t 'Checking Python')"
 ui_info "$(ui_t 'MK8DX package: {0}' "$root")"

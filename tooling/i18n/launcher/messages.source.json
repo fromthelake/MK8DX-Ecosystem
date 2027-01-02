@@ -142,8 +142,8 @@
    "key": "'{0}' is not one of the numbers above.",
    "nl": "'{0}' is geen van de nummers hierboven.",
    "places": [
-    "start-mk8dx.ps1:210",
-    "start-mk8dx.sh:179",
+    "start-mk8dx.ps1:211",
+    "start-mk8dx.sh:182",
     "Manage-MK8DX-No-Docker.cmd:60"
    ]
   },
@@ -272,7 +272,7 @@
    "key": "An example step",
    "nl": "Een voorbeeldstap",
    "places": [
-    "mk8dx-ui.ps1:715",
+    "mk8dx-ui.ps1:721",
     "mk8dx-ui.sh:417"
    ]
   },
@@ -429,7 +429,7 @@
    "key": "Backups made from now on need this new code. Backups made before still open only with the old code: keep that paper with them.",
    "nl": "Back-ups die vanaf nu worden gemaakt hebben deze nieuwe code nodig. Eerder gemaakte back-ups gaan alleen open met de oude code: bewaar dat papier bij die back-ups.",
    "places": [
-    "scheduled_backup.py:948"
+    "scheduled_backup.py:963"
    ]
   },
   {
@@ -443,8 +443,8 @@
    "key": "Check that everything works",
    "nl": "Controleren of alles werkt",
    "places": [
-    "start-mk8dx.ps1:183",
-    "start-mk8dx.sh:159",
+    "start-mk8dx.ps1:184",
+    "start-mk8dx.sh:162",
     "Manage-MK8DX-No-Docker.cmd:31"
    ]
   },
@@ -460,17 +460,17 @@
    "key": "Checked backup, then the update",
    "nl": "Gecontroleerde back-up, daarna de update",
    "places": [
-    "start-mk8dx.ps1:201",
-    "start-mk8dx.sh:176"
+    "start-mk8dx.ps1:202",
+    "start-mk8dx.sh:179"
    ]
   },
   {
    "key": "Checking Docker",
    "nl": "Docker controleren",
    "places": [
-    "start-mk8dx.ps1:39",
-    "mk8dx-ui.ps1:710",
-    "start-mk8dx.sh:60",
+    "start-mk8dx.ps1:40",
+    "mk8dx-ui.ps1:716",
+    "start-mk8dx.sh:63",
     "mk8dx-ui.sh:413"
    ]
   },
@@ -478,17 +478,17 @@
    "key": "Checking MK8DX",
    "nl": "MK8DX controleren",
    "places": [
-    "start-mk8dx.ps1:197",
-    "start-mk8dx.sh:172"
+    "start-mk8dx.ps1:198",
+    "start-mk8dx.sh:175"
    ]
   },
   {
    "key": "Checking Python",
    "nl": "Python controleren",
    "places": [
-    "start-mk8dx.ps1:27",
-    "mk8dx-ui.ps1:708",
-    "start-mk8dx.sh:51",
+    "start-mk8dx.ps1:28",
+    "mk8dx-ui.ps1:714",
+    "start-mk8dx.sh:54",
     "mk8dx-ui.sh:411"
    ]
   },
@@ -531,7 +531,7 @@
    "key": "Close",
    "nl": "Sluiten",
    "places": [
-    "start-mk8dx.sh:165",
+    "start-mk8dx.sh:168",
     "Manage-MK8DX-No-Docker.cmd:31"
    ]
   },
@@ -539,14 +539,14 @@
    "key": "Close this window",
    "nl": "Dit venster sluiten",
    "places": [
-    "start-mk8dx.ps1:186"
+    "start-mk8dx.ps1:187"
    ]
   },
   {
    "key": "Complete prebuilt image bundle is missing.",
    "nl": "De complete bundel met vooraf gebouwde images ontbreekt.",
    "places": [
-    "start-mk8dx.sh:86"
+    "start-mk8dx.sh:89"
    ]
   },
   {
@@ -567,14 +567,14 @@
    "key": "Could not create the private Python environment (Ubuntu/Debian: sudo apt install python3-venv).",
    "nl": "De private Python-omgeving kon niet worden gemaakt (Ubuntu/Debian: sudo apt install python3-venv).",
    "places": [
-    "start-mk8dx.sh:103"
+    "start-mk8dx.sh:106"
    ]
   },
   {
    "key": "Could not create the private Python environment.",
    "nl": "De private Python-omgeving kon niet worden gemaakt.",
    "places": [
-    "start-mk8dx.ps1:75"
+    "start-mk8dx.ps1:76"
    ]
   },
   {
@@ -682,7 +682,7 @@
    "key": "Docker Desktop is missing or not running. Start Docker Desktop in Linux-container mode, wait until it shows \"Engine running\", and retry.",
    "nl": "Docker Desktop ontbreekt of draait niet. Start Docker Desktop in de stand voor Linux-containers, wacht tot \"Engine running\" verschijnt en probeer het opnieuw.",
    "places": [
-    "start-mk8dx.ps1:47",
+    "start-mk8dx.ps1:48",
     "windows-startup-alert.ps1:11"
    ]
   },
@@ -690,7 +690,7 @@
    "key": "Docker is not running or this user may not use it (Linux: sudo systemctl start docker, and join the docker group; macOS: start Docker Desktop).",
    "nl": "Docker draait niet of deze gebruiker mag het niet gebruiken (Linux: sudo systemctl start docker en word lid van de groep docker; macOS: start Docker Desktop).",
    "places": [
-    "start-mk8dx.sh:62"
+    "start-mk8dx.sh:65"
    ]
   },
   {
@@ -704,14 +704,14 @@
    "key": "Does your host already make daily account backups (for example DirectAdmin or JetBackup)? Then you may say no. An own backup still lets you restore yesterday yourself, including the site's keys, without waiting for support.",
    "nl": "Maakt je hostingpartij al dagelijks back-ups van je account (bijvoorbeeld DirectAdmin of JetBackup)? Dan mag je nee zeggen. Met een eigen back-up zet je gisteren nog steeds zelf terug, inclusief de sleutels van de site, zonder op de helpdesk te wachten.",
    "places": [
-    "scheduled_backup.py:879"
+    "scheduled_backup.py:894"
    ]
   },
   {
    "key": "Done.",
    "nl": "Klaar.",
    "places": [
-    "mk8dx-ui.ps1:500",
+    "mk8dx-ui.ps1:506",
     "mk8dx-ui.sh:314"
    ]
   },
@@ -786,7 +786,7 @@
    "key": "Existing path has no safe operator profile.",
    "nl": "Het bestaande pad heeft geen veilig beheerprofiel.",
    "places": [
-    "start-mk8dx.sh:127"
+    "start-mk8dx.sh:130"
    ]
   },
   {
@@ -865,24 +865,24 @@
    "key": "First setup",
    "nl": "Eerste installatie",
    "places": [
-    "start-mk8dx.ps1:195",
-    "start-mk8dx.sh:170"
+    "start-mk8dx.ps1:196",
+    "start-mk8dx.sh:173"
    ]
   },
   {
    "key": "First setup, or finish an interrupted one",
    "nl": "Eerste installatie, of een onderbroken installatie afmaken",
    "places": [
-    "start-mk8dx.ps1:183",
-    "start-mk8dx.sh:157"
+    "start-mk8dx.ps1:184",
+    "start-mk8dx.sh:160"
    ]
   },
   {
    "key": "First setup: database, keys and reference times (the first time takes a few minutes)",
    "nl": "Eerste installatie: database, sleutels en referentietijden (de eerste keer duurt een paar minuten)",
    "places": [
-    "start-mk8dx.ps1:178",
-    "start-mk8dx.sh:152"
+    "start-mk8dx.ps1:179",
+    "start-mk8dx.sh:155"
    ]
   },
   {
@@ -897,7 +897,7 @@
    "key": "Folder exists without a complete MK8DX operator profile. Keep it and inspect it; do not reset data.",
    "nl": "De map bestaat, maar zonder compleet MK8DX-beheerprofiel. Bewaar de map en bekijk hem; zet geen gegevens terug.",
    "places": [
-    "start-mk8dx.ps1:128"
+    "start-mk8dx.ps1:129"
    ]
   },
   {
@@ -939,14 +939,14 @@
    "key": "Image loading failed.",
    "nl": "Laden van de images mislukt.",
    "places": [
-    "start-mk8dx.ps1:108"
+    "start-mk8dx.ps1:109"
    ]
   },
   {
    "key": "Images loaded in {0}.",
    "nl": "Images geladen in {0}.",
    "places": [
-    "start-mk8dx.ps1:109"
+    "start-mk8dx.ps1:110"
    ]
   },
   {
@@ -1003,7 +1003,7 @@
    "key": "Installation path is a link; use a normal folder.",
    "nl": "Het installatiepad is een koppeling; gebruik een gewone map.",
    "places": [
-    "start-mk8dx.ps1:126"
+    "start-mk8dx.ps1:127"
    ]
   },
   {
@@ -1024,8 +1024,8 @@
    "key": "Installing the included Python packages failed.",
    "nl": "Het installeren van de meegeleverde Python-pakketten is mislukt.",
    "places": [
-    "start-mk8dx.ps1:77",
-    "start-mk8dx.sh:105"
+    "start-mk8dx.ps1:78",
+    "start-mk8dx.sh:108"
    ]
   },
   {
@@ -1109,21 +1109,21 @@
    "key": "Loading the included Docker images",
    "nl": "De meegeleverde Docker-images laden",
    "places": [
-    "start-mk8dx.ps1:103"
+    "start-mk8dx.ps1:104"
    ]
   },
   {
    "key": "Loading the included Docker images ({0} GB). This can take several minutes; the time below keeps counting.",
    "nl": "De meegeleverde Docker-images laden ({0} GB). Dit kan enkele minuten duren; de tijd hieronder blijft doortellen.",
    "places": [
-    "start-mk8dx.ps1:89"
+    "start-mk8dx.ps1:90"
    ]
   },
   {
    "key": "Loading the included Docker images. This can take several minutes.",
    "nl": "De meegeleverde Docker-images laden. Dit kan enkele minuten duren.",
    "places": [
-    "start-mk8dx.sh:90"
+    "start-mk8dx.sh:93"
    ]
   },
   {
@@ -1299,7 +1299,7 @@
    "key": "MK8DX can make its own checked backup of the database and the site's keys every night: about 3 MB a day compressed, 14 days and 4 weeks are kept, at most 1 GB, outside public_html.",
    "nl": "MK8DX kan elke nacht zelf een gecontroleerde back-up maken van de database en de sleutels van de site: ongeveer 3 MB per dag gecomprimeerd, 14 dagen en 4 weken worden bewaard, hooguit 1 GB, buiten public_html.",
    "places": [
-    "scheduled_backup.py:877"
+    "scheduled_backup.py:892"
    ]
   },
   {
@@ -1327,9 +1327,9 @@
    "key": "MK8DX package: {0}",
    "nl": "MK8DX-pakket: {0}",
    "places": [
-    "start-mk8dx.ps1:28",
-    "mk8dx-ui.ps1:709",
-    "start-mk8dx.sh:52",
+    "start-mk8dx.ps1:29",
+    "mk8dx-ui.ps1:715",
+    "start-mk8dx.sh:55",
     "mk8dx-ui.sh:412"
    ]
   },
@@ -1407,8 +1407,8 @@
    "key": "Make a backup (it is checked right away)",
    "nl": "Een back-up maken (die wordt meteen gecontroleerd)",
    "places": [
-    "start-mk8dx.ps1:184",
-    "start-mk8dx.sh:162"
+    "start-mk8dx.ps1:185",
+    "start-mk8dx.sh:165"
    ]
   },
   {
@@ -1422,15 +1422,15 @@
    "key": "Make and check a backup automatically every night? [Y/n]: ",
    "nl": "Elke nacht automatisch een gecontroleerde back-up maken? [J/n]: ",
    "places": [
-    "scheduled_backup.py:883"
+    "scheduled_backup.py:898"
    ]
   },
   {
    "key": "Make me administrator (after you signed in once)",
    "nl": "Maak mij beheerder (nadat je één keer bent ingelogd)",
    "places": [
-    "start-mk8dx.ps1:141",
-    "start-mk8dx.sh:135"
+    "start-mk8dx.ps1:142",
+    "start-mk8dx.sh:138"
    ]
   },
   {
@@ -1444,8 +1444,8 @@
    "key": "Making and checking a backup",
    "nl": "Back-up maken en controleren",
    "places": [
-    "start-mk8dx.ps1:200",
-    "start-mk8dx.sh:175"
+    "start-mk8dx.ps1:201",
+    "start-mk8dx.sh:178"
    ]
   },
   {
@@ -1473,7 +1473,7 @@
    "key": "Missing prebuilt image {0}. Use the complete host installation package.",
    "nl": "Vooraf gebouwde image {0} ontbreekt. Gebruik het complete installatiepakket voor de host.",
    "places": [
-    "start-mk8dx.ps1:83"
+    "start-mk8dx.ps1:84"
    ]
   },
   {
@@ -1502,7 +1502,7 @@
    "key": "New backup recovery code (shown only once; write it down and keep it away from this computer): {0}",
    "nl": "Nieuwe herstelcode voor de back-ups (wordt maar één keer getoond; schrijf hem op en bewaar hem niet bij deze computer): {0}",
    "places": [
-    "scheduled_backup.py:946"
+    "scheduled_backup.py:961"
    ]
   },
   {
@@ -1516,29 +1516,29 @@
    "key": "Next: type 8 to open the website, sign in with your address, then type 5 to become administrator.",
    "nl": "Volgende stap: typ 8 om de website te openen, log in met je adres en typ daarna 5 om beheerder te worden.",
    "places": [
-    "start-mk8dx.ps1:172"
+    "start-mk8dx.ps1:173"
    ]
   },
   {
    "key": "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.",
    "nl": "De nachtelijke automatische back-up kon niet worden aangezet: {0}. Je installatie is in orde; zie het hoofdstuk over back-ups in de handleiding.",
    "places": [
-    "scheduled_backup.py:897",
-    "scheduled_backup.py:921"
+    "scheduled_backup.py:912",
+    "scheduled_backup.py:936"
    ]
   },
   {
    "key": "Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
    "nl": "De nachtelijke automatische back-up staat uit voor deze herstelde installatie. Aanzetten met: {0}",
    "places": [
-    "scheduled_backup.py:905"
+    "scheduled_backup.py:920"
    ]
   },
   {
    "key": "Nightly automatic backup is on: {0}. Turn it off with: {1}",
    "nl": "Nachtelijke automatische back-up staat aan: {0}. Uitzetten met: {1}",
    "places": [
-    "scheduled_backup.py:868"
+    "scheduled_backup.py:883"
    ]
   },
   {
@@ -1582,8 +1582,8 @@
    "key": "Note: the package folder is read-only, so the next start loads the images again.",
    "nl": "Let op: de pakketmap is alleen-lezen, dus bij de volgende start worden de images opnieuw geladen.",
    "places": [
-    "start-mk8dx.ps1:111",
-    "start-mk8dx.sh:93"
+    "start-mk8dx.ps1:112",
+    "start-mk8dx.sh:96"
    ]
   },
   {
@@ -1710,16 +1710,16 @@
    "key": "Open the website in your browser",
    "nl": "De website in je browser openen",
    "places": [
-    "start-mk8dx.ps1:185"
+    "start-mk8dx.ps1:186"
    ]
   },
   {
    "key": "Opening MK8DX beheer in your browser",
    "nl": "MK8DX beheer openen in je browser",
    "places": [
-    "start-mk8dx.ps1:117",
-    "mk8dx-ui.ps1:717",
-    "start-mk8dx.sh:121",
+    "start-mk8dx.ps1:118",
+    "mk8dx-ui.ps1:723",
+    "start-mk8dx.sh:124",
     "mk8dx-ui.sh:419"
    ]
   },
@@ -1819,9 +1819,9 @@
    "key": "Preparing the MK8DX programs",
    "nl": "De MK8DX-programma's voorbereiden",
    "places": [
-    "start-mk8dx.ps1:53",
-    "mk8dx-ui.ps1:713",
-    "start-mk8dx.sh:66",
+    "start-mk8dx.ps1:54",
+    "mk8dx-ui.ps1:719",
+    "start-mk8dx.sh:69",
     "mk8dx-ui.sh:415"
    ]
   },
@@ -1837,8 +1837,8 @@
    "key": "Preparing the included Python packages (once, without internet).",
    "nl": "De meegeleverde Python-pakketten voorbereiden (eenmalig, zonder internet).",
    "places": [
-    "start-mk8dx.ps1:73",
-    "start-mk8dx.sh:101"
+    "start-mk8dx.ps1:74",
+    "start-mk8dx.sh:104"
    ]
   },
   {
@@ -1880,8 +1880,8 @@
    "key": "Private backup (keep it safe, never share it): {0}",
    "nl": "Private back-up (bewaar hem goed, deel hem nooit): {0}",
    "places": [
-    "start-mk8dx.ps1:162",
-    "start-mk8dx.sh:149"
+    "start-mk8dx.ps1:163",
+    "start-mk8dx.sh:152"
    ]
   },
   {
@@ -1930,8 +1930,8 @@
    "key": "Private installation: {0}",
    "nl": "Private installatie: {0}",
    "places": [
-    "start-mk8dx.ps1:29",
-    "start-mk8dx.sh:114",
+    "start-mk8dx.ps1:30",
+    "start-mk8dx.sh:117",
     "Start-MK8DX-No-Docker.cmd:29",
     "install.py:1528"
    ]
@@ -2045,14 +2045,14 @@
    "key": "Python 3.12 to 3.15 is missing. Install it (Ubuntu/Debian: sudo apt install python3 python3-venv; macOS: python.org) and retry.",
    "nl": "Python 3.12 tot en met 3.15 ontbreekt. Installeer het (Ubuntu/Debian: sudo apt install python3 python3-venv; macOS: python.org) en probeer het opnieuw.",
    "places": [
-    "start-mk8dx.sh:55"
+    "start-mk8dx.sh:58"
    ]
   },
   {
    "key": "Python 3.12 to 3.15 is missing. Install the Python install manager from python.org (or the Microsoft Store), run: py install 3.15, reopen PowerShell and retry.",
    "nl": "Python 3.12 tot en met 3.15 ontbreekt. Installeer de Python install manager van python.org (of uit de Microsoft Store), voer uit: py install 3.15, open PowerShell opnieuw en probeer het nog eens.",
    "places": [
-    "start-mk8dx.ps1:37"
+    "start-mk8dx.ps1:38"
    ]
   },
   {
@@ -2074,15 +2074,15 @@
    "key": "Ready. MK8DX beheer opens in your browser; keep this window open.",
    "nl": "Klaar. MK8DX beheer opent in je browser; laat dit venster open.",
    "places": [
-    "start-mk8dx.ps1:118",
-    "start-mk8dx.sh:122"
+    "start-mk8dx.ps1:119",
+    "start-mk8dx.sh:125"
    ]
   },
   {
    "key": "Ready. The setup opens in your browser.",
    "nl": "Klaar. De installatie opent in je browser.",
    "places": [
-    "mk8dx-ui.ps1:718",
+    "mk8dx-ui.ps1:724",
     "mk8dx-ui.sh:420"
    ]
   },
@@ -2356,7 +2356,7 @@
    "key": "Show the website address",
    "nl": "Het websiteadres tonen",
    "places": [
-    "start-mk8dx.sh:164"
+    "start-mk8dx.sh:167"
    ]
   },
   {
@@ -2379,14 +2379,14 @@
    "key": "Sign-in mail arrives in the local test inbox: {0}",
    "nl": "Inlogmail komt binnen in de lokale testinbox: {0}",
    "places": [
-    "start-mk8dx.ps1:171"
+    "start-mk8dx.ps1:172"
    ]
   },
   {
    "key": "Sign-in mail for this trial arrives in the local inbox: {0}",
    "nl": "Inlogmail voor deze proef komt binnen in de lokale inbox: {0}",
    "places": [
-    "start-mk8dx.ps1:206"
+    "start-mk8dx.ps1:207"
    ]
   },
   {
@@ -2401,16 +2401,16 @@
    "key": "Start MK8DX",
    "nl": "MK8DX starten",
    "places": [
-    "start-mk8dx.ps1:183",
-    "start-mk8dx.sh:158"
+    "start-mk8dx.ps1:184",
+    "start-mk8dx.sh:161"
    ]
   },
   {
    "key": "Starting MK8DX",
    "nl": "MK8DX starten",
    "places": [
-    "start-mk8dx.ps1:196",
-    "start-mk8dx.sh:171",
+    "start-mk8dx.ps1:197",
+    "start-mk8dx.sh:174",
     "Start-MK8DX-No-Docker.cmd:37"
    ]
   },
@@ -2441,16 +2441,16 @@
    "key": "Stop MK8DX",
    "nl": "MK8DX stoppen",
    "places": [
-    "start-mk8dx.ps1:184",
-    "start-mk8dx.sh:160"
+    "start-mk8dx.ps1:185",
+    "start-mk8dx.sh:163"
    ]
   },
   {
    "key": "Stopping MK8DX",
    "nl": "MK8DX stoppen",
    "places": [
-    "start-mk8dx.ps1:198",
-    "start-mk8dx.sh:173"
+    "start-mk8dx.ps1:199",
+    "start-mk8dx.sh:176"
    ]
   },
   {
@@ -2509,7 +2509,7 @@
    "nl": "Die stap is niet afgerond. Lees de melding hierboven; je gegevens blijven bewaard.",
    "places": [
     "windows-startup-alert.ps1:15",
-    "mk8dx-ui.ps1:716",
+    "mk8dx-ui.ps1:722",
     "mk8dx-ui.sh:418"
    ]
   },
@@ -2517,8 +2517,8 @@
    "key": "That step did not finish. Read the message above; your data is kept. Fix it and choose the step again.",
    "nl": "Die stap is niet afgerond. Lees de melding hierboven; je gegevens blijven bewaard. Los het op en kies de stap opnieuw.",
    "places": [
-    "start-mk8dx.ps1:149",
-    "start-mk8dx.sh:144"
+    "start-mk8dx.ps1:150",
+    "start-mk8dx.sh:147"
    ]
   },
   {
@@ -2561,8 +2561,8 @@
    "key": "The guided setup did not finish.",
    "nl": "De begeleide installatie is niet afgerond.",
    "places": [
-    "start-mk8dx.ps1:132",
-    "start-mk8dx.sh:130"
+    "start-mk8dx.ps1:133",
+    "start-mk8dx.sh:133"
    ]
   },
   {
@@ -2743,8 +2743,8 @@
    "key": "This installation is an A2 home or club installation; start it from the mk8dx-a2 package.",
    "nl": "Dit is een A2-installatie voor thuis of de club; start hem vanuit het pakket mk8dx-a2.",
    "places": [
-    "start-mk8dx.ps1:138",
-    "start-mk8dx.sh:137"
+    "start-mk8dx.ps1:139",
+    "start-mk8dx.sh:140"
    ]
   },
   {
@@ -2845,14 +2845,14 @@
    "key": "Type a number and press Enter",
    "nl": "Typ een nummer en druk op Enter",
    "places": [
-    "start-mk8dx.ps1:191"
+    "start-mk8dx.ps1:192"
    ]
   },
   {
    "key": "Type a number and press Enter: ",
    "nl": "Typ een nummer en druk op Enter: ",
    "places": [
-    "start-mk8dx.sh:166",
+    "start-mk8dx.sh:169",
     "Manage-MK8DX-No-Docker.cmd:33"
    ]
   },
@@ -2895,8 +2895,8 @@
    "key": "Unlock the host page (first administrator, invitations)",
    "nl": "De hostpagina ontgrendelen (eerste beheerder, uitnodigingen)",
    "places": [
-    "start-mk8dx.ps1:141",
-    "start-mk8dx.sh:139"
+    "start-mk8dx.ps1:142",
+    "start-mk8dx.sh:142"
    ]
   },
   {
@@ -2917,8 +2917,8 @@
    "key": "Update to this package (makes a checked backup first)",
    "nl": "Bijwerken naar dit pakket (maakt eerst een gecontroleerde back-up)",
    "places": [
-    "start-mk8dx.ps1:185",
-    "start-mk8dx.sh:163"
+    "start-mk8dx.ps1:186",
+    "start-mk8dx.sh:166"
    ]
   },
   {
@@ -3004,9 +3004,9 @@
    "key": "Waiting for the Docker engine",
    "nl": "Wachten op de Docker-engine",
    "places": [
-    "start-mk8dx.ps1:43",
-    "mk8dx-ui.ps1:711",
-    "start-mk8dx.sh:61",
+    "start-mk8dx.ps1:44",
+    "mk8dx-ui.ps1:717",
+    "start-mk8dx.sh:64",
     "mk8dx-ui.sh:414"
    ]
   },
@@ -3014,7 +3014,7 @@
    "key": "Waiting up to 10 minutes for Docker Desktop.",
    "nl": "Maximaal 10 minuten wachten op Docker Desktop.",
    "places": [
-    "start-mk8dx.ps1:42"
+    "start-mk8dx.ps1:43"
    ]
   },
   {
@@ -3063,18 +3063,18 @@
    "key": "Website: {0}",
    "nl": "Website: {0}",
    "places": [
-    "start-mk8dx.ps1:169",
-    "start-mk8dx.ps1:203",
+    "start-mk8dx.ps1:170",
+    "start-mk8dx.ps1:204",
     "mk8dx-ui.ps1:32",
-    "start-mk8dx.sh:177"
+    "start-mk8dx.sh:180"
    ]
   },
   {
    "key": "What do you want to do?",
    "nl": "Wat wil je doen?",
    "places": [
-    "start-mk8dx.ps1:189",
-    "start-mk8dx.sh:156",
+    "start-mk8dx.ps1:190",
+    "start-mk8dx.sh:159",
     "Manage-MK8DX-No-Docker.cmd:31"
    ]
   },
@@ -3096,7 +3096,7 @@
    "key": "Write down this backup recovery code and keep it away from this computer: {0}",
    "nl": "Schrijf deze herstelcode voor de back-ups op en bewaar hem niet op deze computer: {0}",
    "places": [
-    "scheduled_backup.py:871"
+    "scheduled_backup.py:886"
    ]
   },
   {
@@ -3132,7 +3132,7 @@
    "key": "community server",
    "nl": "communityserver",
    "places": [
-    "start-mk8dx.ps1:22",
+    "start-mk8dx.ps1:23",
     "windows-startup-alert.ps1:8",
     "start-mk8dx.sh:47"
    ]
@@ -3162,9 +3162,9 @@
    "key": "home & club LAN",
    "nl": "thuis- & club-LAN",
    "places": [
-    "start-mk8dx.ps1:22",
+    "start-mk8dx.ps1:23",
     "windows-startup-alert.ps1:8",
-    "mk8dx-ui.ps1:706",
+    "mk8dx-ui.ps1:712",
     "start-mk8dx.sh:48"
    ]
   },
@@ -3186,7 +3186,7 @@
    "key": "package {0}",
    "nl": "pakket {0}",
    "places": [
-    "mk8dx-ui.ps1:367",
+    "mk8dx-ui.ps1:373",
     "mk8dx-ui.sh:187"
    ]
   },
@@ -3201,7 +3201,7 @@
    "key": "still loading... {0}",
    "nl": "nog bezig met laden... {0}",
    "places": [
-    "start-mk8dx.ps1:99"
+    "start-mk8dx.ps1:100"
    ]
   },
   {

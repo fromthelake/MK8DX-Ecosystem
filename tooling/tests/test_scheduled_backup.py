@@ -318,16 +318,27 @@ class SchedulerTest(unittest.TestCase):
             enabled = sb.enable(self.state, python="C:/Python/python.exe")
             self.assertEqual(enabled["settings"]["scheduler"], "windows-task")
             script = calls[0][-1]
-            self.assertIn("-TaskName 'MK8DX automatic backup mk8dx-os-0123456789'", script)
+            name = sb.job_name(self.state)
+            self.assertRegex(name, r"^MK8DX automatic backup mk8dx-os-0123456789 [0-9a-f]{8}$")
+            self.assertIn(f"-TaskName '{name}'", script)
+            # The job under the name of 0.2.18 and earlier goes only when it runs for this state folder.
+            self.assertIn("-TaskName 'MK8DX automatic backup mk8dx-os-0123456789'", calls[1][-1])
+            self.assertIn(f'--state-dir "{self.state}"', calls[1][-1])
+            self.assertIn("'other'", calls[1][-1])
             for needle in ("windows_startup.py", "other-backup", "pythonw.exe", "-StartWhenAvailable", "-Daily", "-At '03:15'",
                            "-LogonType Interactive"):
                 self.assertIn(needle, script)
             self.assertNotIn("-Password", script)
             sb.disable(self.state)
-            self.assertIn("Unregister-ScheduledTask -TaskName 'MK8DX automatic backup mk8dx-os-0123456789'",
-                          calls[-1][-1])
+            self.assertIn(f"Unregister-ScheduledTask -TaskName '{name}'", calls[-1][-1])
             self.assertFalse(sb.load_settings(self.state)["enabled"])
             self.assertFalse(sb.summary(self.state)["enabled"])
+
+    def test_a_restored_copy_with_the_same_project_gets_its_own_job(self):
+        copy = Path(self.temporary.name) / "copy"
+        write_installation(copy)
+        self.assertEqual(sb.profile_of(copy)["project"], sb.profile_of(self.state)["project"])
+        self.assertNotEqual(sb.job_name(copy), sb.job_name(self.state))
 
     def test_setup_respects_a_no_and_never_fails(self):
         sb.record_choice(self.state, False)

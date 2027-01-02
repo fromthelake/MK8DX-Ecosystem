@@ -19,6 +19,7 @@ function Show-Banner {
   if (Test-Path -LiteralPath $named) {
     try { $info = Get-Content -LiteralPath $named -Raw | ConvertFrom-Json; $revision = $info.revision; $lan = $info.qaOfflineCandidate -eq $true } catch { $revision = '' }
   }
+  if (-not $revision) { $revision = Get-MK8DXPackageRevision }
   Write-Header $(if ($lan) { (Tr 'home & club LAN') } else { (Tr 'community server') }) $revision
   Show-StartLights
 }

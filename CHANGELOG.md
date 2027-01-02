@@ -6,6 +6,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 ## Unreleased
 
 - Restoring a backup now says that the nightly automatic backup is off in the restored installation, and how to turn it on (A1, A3, B1, B2).
+- The nightly backup job of A1, A3 and B1 carries the installation it belongs to, as in A2. Two copies of one installation on a computer no longer take over each other's job; the old job is replaced when you update.
+- The start window shows the version of the package.
 
 ## 0.2.18 — 2027-01-02
 
