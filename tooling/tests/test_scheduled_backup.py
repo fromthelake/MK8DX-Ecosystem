@@ -339,6 +339,22 @@ class SchedulerTest(unittest.TestCase):
         with patch.object(sb, "enable", side_effect=sb.BackupError(1, "no crontab")), patch("builtins.print"):
             sb.after_setup(self.state)  # prints, does not raise
 
+    def test_restore_says_the_nightly_backup_is_off_and_does_not_take_over_a_job(self):
+        with patch.object(sb, "enable") as enable, patch.object(sb, "schedule") as schedule, \
+                patch("builtins.print") as shown:
+            sb.after_restore(self.state)
+        enable.assert_not_called()
+        schedule.assert_not_called()
+        text = shown.call_args.args[0]
+        self.assertIn("backup-schedule --state-dir", text)
+        self.assertIn(str(self.state), text)
+
+    def test_every_restore_route_says_it(self):
+        root = Path(sb.__file__).resolve().parent
+        self.assertEqual((root / "native_install.py").read_text(encoding="utf-8").count(
+            "scheduled_backup.after_restore("), 2)
+        self.assertIn("scheduled_backup.after_restore(", (root / "lifecycle.py").read_text(encoding="utf-8"))
+
     def test_update_repoints_an_enabled_schedule(self):
         settings = sb.settings_for(self.state)
         settings.update({"enabled": True, "scheduler": "crontab"})

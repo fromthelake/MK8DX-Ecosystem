@@ -726,6 +726,8 @@ def restore_new(backup_dir, state, db_host, db_port, db_name, db_user, db_passwo
         if process.returncode != 0: raise RuntimeError(t("Database restore failed with exit code {0}: {1}", process.returncode, detail))
     operate(state, "check")
     print(t("Restored into a separate installation; start it, sign in, and check existing results. Bootstrap stays closed."))
+    from tooling import scheduled_backup
+    scheduled_backup.after_restore(state)
 
 
 def restore_local(backup_dir, state):
@@ -786,6 +788,8 @@ def restore_local(backup_dir, state):
                    (source_profile, source_secret, source_runtime, public_client(source_profile["origin"]))])
     operate(state, "check")
     print(t("A3 backup restored. Stop maintenance, start the site, and verify existing accounts and results."))
+    from tooling import scheduled_backup
+    scheduled_backup.after_restore(state)
 
 
 def restore_wizard(backup_dir, state):

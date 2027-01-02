@@ -898,6 +898,14 @@ def after_setup(state: Path) -> None:
                 "backup chapter of the guide.", _short(error)))
 
 
+def after_restore(state: Path) -> None:
+    """A restored installation has no schedule. Say so, and do not switch it on: the copy can keep the
+    original's project name, so on the same computer its job would replace the original's."""
+    state = Path(os.path.abspath(state))
+    print(t("Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
+            f'python tooling/install.py backup-schedule --state-dir "{state}"'))
+
+
 def after_upgrade(state: Path) -> None:
     """An update runs from a new package folder: point the existing schedule at it (only when it is on).
 

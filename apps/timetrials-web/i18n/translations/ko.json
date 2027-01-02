@@ -1843,6 +1843,7 @@
   "Night by night": "대회별",
   "Night report": "대회 리포트",
   "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "매일 밤 자동 백업을 켤 수 없었습니다: {0}. 설치에는 문제가 없습니다. 가이드의 백업 장을 참고하세요.",
+  "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "복원한 이 설치에서는 야간 자동 백업이 꺼져 있습니다. 켜려면: {0}",
   "Nightly automatic backup is on: {0}. Turn it off with: {1}": "매일 밤 자동 백업이 켜져 있습니다: {0}. 끄려면: {1}",
   "Nights": "대회",
   "Nintendo Ghost": "Nintendo 고스트",

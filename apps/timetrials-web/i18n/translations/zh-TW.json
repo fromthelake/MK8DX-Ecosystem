@@ -1843,6 +1843,7 @@
   "Night by night": "逐場賽事之夜",
   "Night report": "賽事之夜報告",
   "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "無法開啟每晚自動備份：{0}。安裝本身沒有問題；請參閱指南中關於備份的章節。",
+  "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "此還原後的安裝未開啟每晚自動備份。開啟命令：{0}",
   "Nightly automatic backup is on: {0}. Turn it off with: {1}": "每晚自動備份已開啟：{0}。關閉方式：{1}",
   "Nights": "賽事之夜",
   "Nintendo Ghost": "任天堂幽靈",

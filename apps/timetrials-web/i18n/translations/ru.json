@@ -1843,6 +1843,7 @@
   "Night by night": "Вечер за вечером",
   "Night report": "Отчёт о вечере",
   "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "Не удалось включить ночное автоматическое резервное копирование: {0}. Установка в порядке; см. главу о резервных копиях в руководстве.",
+  "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "Ночное автоматическое резервное копирование для этой восстановленной установки выключено. Включить: {0}",
   "Nightly automatic backup is on: {0}. Turn it off with: {1}": "Ночное автоматическое резервное копирование включено: {0}. Отключить: {1}",
   "Nights": "Вечера",
   "Nintendo Ghost": "Призрак Nintendo",

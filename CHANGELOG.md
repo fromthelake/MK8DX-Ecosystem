@@ -5,6 +5,8 @@ All notable changes to MK8DX Ecosystem are recorded here. The first stable publi
 
 ## Unreleased
 
+- Restoring a backup now says that the nightly automatic backup is off in the restored installation, and how to turn it on (A1, A3, B1, B2).
+
 ## 0.2.18 — 2027-01-02
 
 - A time that LiveTrial or the Android app sends again because the answer got lost is now confirmed instead of reported as failed. Nothing is stored twice, and different content under the same number is still refused.
