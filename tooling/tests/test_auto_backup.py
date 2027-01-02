@@ -1,5 +1,6 @@
 """Automatic backups: one-time recovery code, temporary secret cleanup, retention."""
 
+import json
 import re
 import sys
 import tempfile
@@ -106,13 +107,21 @@ class AutoBackupTest(unittest.TestCase):
                 patch.object(auto_backup.time, "sleep"):
             self.assertTrue(auto_backup.wait_for_docker(timeout_s=60, poll_s=0))
 
+    @staticmethod
+    def sealed(folder, route="A2_OFFLINE"):
+        folder.mkdir()
+        (folder / "manifest.json").write_text(json.dumps({"route": route}), encoding="utf-8")
+
     def test_run_removes_temporary_secret_and_keeps_seven(self):
         with tempfile.TemporaryDirectory() as temporary:
             state, root = Path(temporary) / "state", Path(temporary) / "backups"
             state.mkdir()
             root.mkdir()
             for day in range(1, 10):
-                (root / f"2026110{day}-030000").mkdir()
+                self.sealed(root / f"2026110{day}-030000")
+            # Not this installation's: a manual A1 backup with the same kind of name, and another A2's backup.
+            self.sealed(root / "20261101-120000", route="A1")
+            self.sealed(root / "20261101-030000-0a1b2c3d")
             seen = {}
 
             def fake_backup(state_dir, output, secret_file):
@@ -128,8 +137,15 @@ class AutoBackupTest(unittest.TestCase):
                     written = auto_backup.run(state, root)
             self.assertEqual(seen["secret"], "CODE-CODE-CODE-CODE-CODE")
             self.assertFalse(any(p.name.endswith(".tmp") for p in state.iterdir()))
-            remaining = sorted(p.name for p in root.iterdir())
+            self.assertTrue(written.name.endswith("-" + auto_backup.installation_id(state)))
+            self.assertTrue((root / "20261101-120000").is_dir())
+            self.assertTrue((root / "20261101-030000-0a1b2c3d").is_dir())
+            remaining = [p.name for p in auto_backup.own_backups(root, state)]
             self.assertEqual(len(remaining), auto_backup.KEEP)
+            self.assertEqual(len(list(root.iterdir())), auto_backup.KEEP + 2)
+            # A restored installation leaves the backups without an id to the original.
+            auto_backup.mark_restored(state)
+            self.assertEqual(auto_backup.own_backups(root, state), [written])
             self.assertIn(written.name, remaining)
             self.assertTrue(all(re.match(r"\d{8}-\d{6}", name) for name in remaining))
 

@@ -239,13 +239,24 @@ def _digest(path: Path) -> str:
     return hasher.hexdigest()
 
 
-def backup_name(project: str, when: datetime) -> str:
-    return f"{project}-{when.strftime('%Y%m%d-%H%M%S')}"
+def _own_prefix(state: Path) -> str:
+    """Regular expression for how this installation's backup names start. The installation id is in the name since
+    0.2.19: an A3 or B2 copy keeps the project name. Names without an id are this installation's, unless it
+    was restored (auto_backup.mark_restored)."""
+    from tooling import auto_backup
+    optional = "?" if auto_backup.owns_unnamed_backups(state) else ""
+    return rf"{re.escape(profile_of(state)['project'])}-(?:{auto_backup.installation_id(state)}-){optional}"
 
 
-def listed(folder: Path, project: str) -> list[tuple[Path, datetime]]:
+def backup_name(state: Path, when: datetime) -> str:
+    from tooling import auto_backup
+    return (f"{profile_of(state)['project']}-{auto_backup.installation_id(state)}-"
+            f"{when.strftime('%Y%m%d-%H%M%S')}")
+
+
+def listed(folder: Path, state: Path) -> list[tuple[Path, datetime]]:
     """This installation's finished backups in `folder`, newest first (hidden .partial- folders excluded)."""
-    pattern = re.compile(rf"^{re.escape(project)}-(\d{{8}}-\d{{6}})$")
+    pattern = re.compile(rf"^{_own_prefix(state)}(\d{{8}}-\d{{6}})$")
     found = []
     if folder.is_dir():
         for item in folder.iterdir():
@@ -286,8 +297,8 @@ def select_keep(entries: list[tuple[str, datetime, int]], keep_daily: int, keep_
     return {entry[0] for entry in kept}
 
 
-def prune(folder: Path, project: str, settings: dict) -> dict:
-    entries = [(path.name, created, _tree_bytes(path)) for path, created in listed(folder, project)]
+def prune(folder: Path, state: Path, settings: dict) -> dict:
+    entries = [(path.name, created, _tree_bytes(path)) for path, created in listed(folder, state)]
     keep = select_keep(entries, int(settings["keepDaily"]), int(settings["keepWeekly"]),
                        int(settings["maxTotalMb"]) * 1024 * 1024)
     for name, _created, _size in entries:
@@ -296,8 +307,8 @@ def prune(folder: Path, project: str, settings: dict) -> dict:
     return {"kept": len(keep), "keptBytes": sum(size for name, _c, size in entries if name in keep)}
 
 
-def _clear_partials(folder: Path, project: str) -> None:
-    pattern = re.compile(rf"^\.partial-(plain-)?{re.escape(project)}-\d{{8}}-\d{{6}}$")
+def _clear_partials(folder: Path, state: Path) -> None:
+    pattern = re.compile(rf"^\.partial-(plain-)?{_own_prefix(state)}\d{{8}}-\d{{6}}$")
     if folder.is_dir():
         for item in folder.iterdir():
             if pattern.match(item.name) and item.is_dir() and not item.is_symlink():
@@ -554,9 +565,9 @@ def _record(state: Path, code: int, message: str, now: datetime, extra: dict | N
     return status
 
 
-def _copy(final: Path, target_root: Path, route: str, project: str, settings: dict) -> dict:
+def _copy(final: Path, target_root: Path, route: str, state: Path, settings: dict) -> dict:
     target_root.mkdir(parents=True, exist_ok=True)
-    _clear_partials(target_root, project)
+    _clear_partials(target_root, state)
     staging = target_root / (".partial-" + final.name)
     shutil.copytree(final, staging)
     try:
@@ -566,7 +577,7 @@ def _copy(final: Path, target_root: Path, route: str, project: str, settings: di
         raise
     _restrict_tree(staging)
     os.replace(staging, target_root / final.name)
-    return prune(target_root, project, settings)
+    return prune(target_root, state, settings)
 
 
 def run(state: Path, *, quiet: bool = False, now: datetime | None = None) -> tuple[int, dict]:
@@ -587,13 +598,13 @@ def run(state: Path, *, quiet: bool = False, now: datetime | None = None) -> tup
         with _locked(state):
             root.mkdir(parents=True, exist_ok=True)
             owner_only(root, directory=True)
-            _clear_partials(root, project)
-            newest = listed(root, project)
+            _clear_partials(root, state)
+            newest = listed(root, state)
             needed = max(MIN_FREE_BYTES, 2 * (_tree_bytes(newest[0][0]) if newest else 0))
             if shutil.disk_usage(root).free < needed:
                 raise BackupError(EXIT_NO_SPACE, f"Not enough free disk space for a new backup (needs about "
                                                  f"{needed // (1024 * 1024)} MB); older backups are kept")
-            name = backup_name(project, now)
+            name = backup_name(state, now)
             partial = root / (".partial-" + name)
             plain = root / (".partial-plain-" + name) if settings.get("encrypt") else partial
             try:
@@ -628,12 +639,12 @@ def run(state: Path, *, quiet: bool = False, now: datetime | None = None) -> tup
                 raise
             manifest_digest = _digest(final / ("BACKUP_MANIFEST.json" if route in NATIVE_ROUTES and
                                                not settings.get("encrypt") else "manifest.json"))
-            kept = prune(root, project, settings)
+            kept = prune(root, state, settings)
             success = {"lastSuccessUtc": now.isoformat(), "latestBackup": str(final),
                        "latestBackupSha256": manifest_digest, "latestBackupBytes": _tree_bytes(final), **kept}
             if copy_root is not None:
                 try:
-                    copied = _copy(final, copy_root, route, project, settings)
+                    copied = _copy(final, copy_root, route, state, settings)
                 except Exception as error:
                     status = _record(state, EXIT_COPY, "Backup made and verified, but the copy to the second folder "
                                      "failed: " + _short(error), now, {**success, "copyResult": "failed"})
@@ -651,11 +662,10 @@ def latest(state: Path) -> Path:
     """The newest backup of this installation that verifies now (the local folder, else the copy folder)."""
     route = route_of(state)
     settings = settings_for(state)
-    project = profile_of(state)["project"]
     for folder in [settings["backupRoot"], settings.get("copyTo")]:
         if not folder:
             continue
-        for path, _created in listed(safe_root(folder, state), project):
+        for path, _created in listed(safe_root(folder, state), state):
             try:
                 with _quiet(True):
                     verify_folder(path, route)
@@ -916,7 +926,9 @@ def after_setup(state: Path) -> None:
 def after_restore(state: Path) -> None:
     """A restored installation has no schedule. Say so, and do not switch it on: it can be a test copy next to
     the original, which would then back up every night as well."""
+    from tooling import auto_backup
     state = Path(os.path.abspath(state))
+    auto_backup.mark_restored(state)
     print(t("Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
             f'python tooling/install.py backup-schedule --state-dir "{state}"'))
 

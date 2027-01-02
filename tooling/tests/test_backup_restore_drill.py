@@ -205,7 +205,7 @@ class NativeRouteDrill(unittest.TestCase):
                     finally:
                         subprocess.run(["docker", "unpause", container], check=True, capture_output=True)
                     self.assertEqual(code, sb.EXIT_FAILED, failed)
-                    self.assertEqual([p for p, _ in sb.listed(backups, "mk8dx-native-drill00000")], [first])
+                    self.assertEqual([p for p, _ in sb.listed(backups, state)], [first])
                     self.assertEqual(sb.latest(state), first)
 
                     # Wipe: an attacker drops everything; recreate the schema empty.

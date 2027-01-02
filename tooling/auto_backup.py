@@ -4,12 +4,14 @@ Plug-and-play by design (docs/install/A2_HOME_GUIDE_EN.md): the setup wizard cre
 recovery code once (shown to the person to write down or print), keeps it on this host
 protected with Windows DPAPI for the scheduled backup, and registers a daily task for the
 current user (no elevation). Backups are encrypted with that code, so a copied backup is
-useless without it. The newest seven backups are kept.
+useless without it. The newest seven backups of this installation are kept; those of another
+installation in the same folder are left alone.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 from pathlib import Path
@@ -32,6 +34,19 @@ def installation_id(state: Path) -> str:
     """Eight hex characters naming one installation: its state folder. A restore or update into the same folder
     keeps it; a second installation (a test, a move rehearsal, a restore drill) gets its own."""
     return hashlib.sha256(str(Path(state).resolve()).casefold().encode("utf-8")).hexdigest()[:8]
+
+
+OWN_BACKUPS = "own-backups-only"
+
+
+def mark_restored(state: Path) -> None:
+    """Backups made up to 0.2.18 do not name their installation. A restored installation can stand next to the
+    original, so it never counts or removes those: they are the original's."""
+    (Path(state) / OWN_BACKUPS).touch(mode=0o600)
+
+
+def owns_unnamed_backups(state: Path) -> bool:
+    return not (Path(state) / OWN_BACKUPS).exists()
 
 
 def task_name(base: str, state: Path) -> str:
@@ -294,14 +309,39 @@ def backup_with_stored_code(state: Path, output: Path) -> Path:
     return output
 
 
+def backup_folder(root: Path, state: Path, label: str = "") -> Path:
+    """Date first, so the folders sort by age; the installation id last, so retention knows whose it is."""
+    return root / (time.strftime("%Y%m%d-%H%M%S") + label + "-" + installation_id(state))
+
+
+def own_backups(root: Path, state: Path) -> list[Path]:
+    """This installation's backups in `root`, oldest first: those with its id, and the A2 backups from before the
+    names carried an id unless this installation was restored. Anything else in the folder is not ours."""
+    found = []
+    for item in root.iterdir():
+        match = re.fullmatch(r"\d{8}-\d{6}(?:-before-update)?(?:-([0-9a-f]{8}))?", item.name)
+        if not match or not item.is_dir() or item.is_symlink():
+            continue
+        if match.group(1):
+            if match.group(1) == installation_id(state):
+                found.append(item)
+        elif owns_unnamed_backups(state):
+            try:
+                manifest = json.loads((item / "manifest.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if manifest.get("route") == "A2_OFFLINE":
+                found.append(item)
+    return sorted(found, key=lambda p: p.name)
+
+
 def run(state: Path, root: Path | None = None) -> Path:
     root = root or default_backup_root()
     root.mkdir(parents=True, exist_ok=True)
     if not wait_for_docker():
         raise RuntimeError("Docker is not running; the backup runs again at the next scheduled time")
-    output = backup_with_stored_code(state, root / time.strftime("%Y%m%d-%H%M%S"))
-    backups = sorted((p for p in root.iterdir() if p.is_dir() and p.name[:8].isdigit()), key=lambda p: p.name)
-    for old in backups[:-KEEP]:
+    output = backup_with_stored_code(state, backup_folder(root, state))
+    for old in own_backups(root, state)[:-KEEP]:
         shutil.rmtree(old, ignore_errors=True)
     return output
 
