@@ -215,7 +215,7 @@
    "key": "A3 backup restored. Stop maintenance, start the site, and verify existing accounts and results.",
    "nl": "A3-back-up teruggezet. Stop het onderhoud, start de site en controleer de bestaande accounts en uitslagen.",
    "places": [
-    "native_install.py:788"
+    "native_install.py:790"
    ]
   },
   {
@@ -229,7 +229,7 @@
    "key": "A3 restore uses a fresh local database installation; see the A3 guide",
    "nl": "A3 terugzetten gebruikt een nieuwe lokale database-installatie; zie de A3-handleiding",
    "places": [
-    "native_install.py:795"
+    "native_install.py:799"
    ]
   },
   {
@@ -394,7 +394,7 @@
    "key": "Backup names an unexpected runtime database account",
    "nl": "De back-up noemt een onverwacht runtime-databaseaccount",
    "places": [
-    "lifecycle.py:435"
+    "lifecycle.py:438"
    ]
   },
   {
@@ -422,14 +422,14 @@
    "key": "Backup verified: {0}, route {1}",
    "nl": "Back-up gecontroleerd: {0}, route {1}",
    "places": [
-    "lifecycle.py:467"
+    "lifecycle.py:470"
    ]
   },
   {
    "key": "Backups made from now on need this new code. Backups made before still open only with the old code: keep that paper with them.",
    "nl": "Back-ups die vanaf nu worden gemaakt hebben deze nieuwe code nodig. Eerder gemaakte back-ups gaan alleen open met de oude code: bewaar dat papier bij die back-ups.",
    "places": [
-    "scheduled_backup.py:940"
+    "scheduled_backup.py:948"
    ]
   },
   {
@@ -510,14 +510,14 @@
    "key": "Choose --backup-output",
    "nl": "Geef --backup-output op",
    "places": [
-    "native_install.py:866"
+    "native_install.py:870"
    ]
   },
   {
    "key": "Choose --backup-output outside the package",
    "nl": "Geef voor --backup-output een plek buiten het pakket op",
    "places": [
-    "native_install.py:862"
+    "native_install.py:866"
    ]
   },
   {
@@ -640,7 +640,7 @@
    "nl": "Database terugzetten mislukt met afsluitcode {0}: {1}",
    "places": [
     "native_install.py:726",
-    "native_install.py:771"
+    "native_install.py:773"
    ]
   },
   {
@@ -1095,7 +1095,7 @@
    "key": "Lifecycle operation refused or failed: {0}",
    "nl": "Beheeractie geweigerd of mislukt: {0}",
    "places": [
-    "lifecycle.py:471"
+    "lifecycle.py:474"
    ]
   },
   {
@@ -1180,14 +1180,14 @@
    "key": "Local restore addresses disagree",
    "nl": "De adressen voor lokaal terugzetten komen niet overeen",
    "places": [
-    "native_install.py:750"
+    "native_install.py:752"
    ]
   },
   {
    "key": "Local restore requires an A3 backup and an A3 target",
    "nl": "Lokaal terugzetten vereist een A3-back-up en een A3-doel",
    "places": [
-    "native_install.py:748"
+    "native_install.py:750"
    ]
   },
   {
@@ -1502,7 +1502,7 @@
    "key": "New backup recovery code (shown only once; write it down and keep it away from this computer): {0}",
    "nl": "Nieuwe herstelcode voor de back-ups (wordt maar één keer getoond; schrijf hem op en bewaar hem niet bij deze computer): {0}",
    "places": [
-    "scheduled_backup.py:938"
+    "scheduled_backup.py:946"
    ]
   },
   {
@@ -1524,7 +1524,14 @@
    "nl": "De nachtelijke automatische back-up kon niet worden aangezet: {0}. Je installatie is in orde; zie het hoofdstuk over back-ups in de handleiding.",
    "places": [
     "scheduled_backup.py:897",
-    "scheduled_backup.py:913"
+    "scheduled_backup.py:921"
+   ]
+  },
+  {
+   "key": "Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
+   "nl": "De nachtelijke automatische back-up staat uit voor deze herstelde installatie. Aanzetten met: {0}",
+   "places": [
+    "scheduled_backup.py:905"
    ]
   },
   {
@@ -1763,28 +1770,28 @@
    "key": "Passenger configuration refreshed; restart via DirectAdmin",
    "nl": "Passenger-configuratie vernieuwd; herstart via DirectAdmin",
    "places": [
-    "native_install.py:881"
+    "native_install.py:885"
    ]
   },
   {
    "key": "Passenger configuration unchanged",
    "nl": "Passenger-configuratie ongewijzigd",
    "places": [
-    "native_install.py:875"
+    "native_install.py:879"
    ]
   },
   {
    "key": "Passenger configuration was edited outside the installer",
    "nl": "De Passenger-configuratie is buiten het installatieprogramma bewerkt",
    "places": [
-    "native_install.py:877"
+    "native_install.py:881"
    ]
   },
   {
    "key": "Passenger is only for B2",
    "nl": "Passenger is alleen voor B2",
    "places": [
-    "native_install.py:869"
+    "native_install.py:873"
    ]
   },
   {
@@ -1866,7 +1873,7 @@
    "key": "Private Passenger configuration written outside public_html",
    "nl": "Privé Passenger-configuratie buiten public_html geschreven",
    "places": [
-    "native_install.py:886"
+    "native_install.py:890"
    ]
   },
   {
@@ -2458,7 +2465,7 @@
    "nl": "De doeldatabase moet leeg zijn en dezelfde geteste database-engine en versiereeks gebruiken",
    "places": [
     "native_install.py:713",
-    "native_install.py:754"
+    "native_install.py:756"
    ]
   },
   {
@@ -2613,7 +2620,7 @@
    "key": "The target's MariaDB client is missing",
    "nl": "De MariaDB-client van het doel ontbreekt",
    "places": [
-    "native_install.py:756"
+    "native_install.py:758"
    ]
   },
   {
@@ -2881,7 +2888,7 @@
    "key": "Unknown non-Docker action",
    "nl": "Onbekende actie voor de installatie zonder Docker",
    "places": [
-    "native_install.py:887"
+    "native_install.py:891"
    ]
   },
   {
@@ -2939,7 +2946,7 @@
    "key": "Upgrade requires --backup-output in a new private folder",
    "nl": "De upgrade vereist --backup-output in een nieuwe privémap",
    "places": [
-    "native_install.py:826"
+    "native_install.py:830"
    ]
   },
   {
@@ -2953,7 +2960,7 @@
    "key": "Use a new empty database and a new private installation folder. No existing database is cleared.",
    "nl": "Gebruik een nieuwe lege database en een nieuwe privé-installatiemap. Er wordt geen bestaande database leeggemaakt.",
    "places": [
-    "native_install.py:796"
+    "native_install.py:800"
    ]
   },
   {

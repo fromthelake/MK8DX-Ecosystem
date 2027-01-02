@@ -208,6 +208,7 @@
  "Next: open XAMPP Control Panel and click Start next to Apache.": "Volgende stap: open XAMPP Control Panel en klik op Start naast Apache.",
  "Next: type 8 to open the website, sign in with your address, then type 5 to become administrator.": "Volgende stap: typ 8 om de website te openen, log in met je adres en typ daarna 5 om beheerder te worden.",
  "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "De nachtelijke automatische back-up kon niet worden aangezet: {0}. Je installatie is in orde; zie het hoofdstuk over back-ups in de handleiding.",
+ "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "De nachtelijke automatische back-up staat uit voor deze herstelde installatie. Aanzetten met: {0}",
  "Nightly automatic backup is on: {0}. Turn it off with: {1}": "Nachtelijke automatische back-up staat aan: {0}. Uitzetten met: {1}",
  "No 64-bit Python 3.12 was found on this computer.": "Er is geen 64-bits Python 3.12 op deze computer gevonden.",
  "No admin email recorded; use --admin-email when initializing or configure it first": "Geen e-mailadres van de beheerder vastgelegd; gebruik --admin-email bij het initialiseren of stel het eerst in",

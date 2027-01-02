@@ -1843,6 +1843,7 @@
   "Night by night": "大会ごと",
   "Night report": "大会のレポート",
   "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "毎晩の自動バックアップをオンにできませんでした: {0}。インストールは問題ありません。ガイドのバックアップの章を参照してください。",
+  "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "復元したこの環境では、毎晩の自動バックアップはオフです。オンにするには: {0}",
   "Nightly automatic backup is on: {0}. Turn it off with: {1}": "毎晩の自動バックアップはオンです: {0}。オフにするには: {1}",
   "Nights": "大会",
   "Nintendo Ghost": "Nintendoゴースト",

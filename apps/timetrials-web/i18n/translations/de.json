@@ -1843,6 +1843,7 @@
   "Night by night": "Abend für Abend",
   "Night report": "Abendbericht",
   "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.": "Die nächtliche automatische Sicherung konnte nicht eingeschaltet werden: {0}. Deine Installation ist in Ordnung; siehe das Kapitel über Sicherungen in der Anleitung.",
+  "Nightly automatic backup is off for this restored installation. Turn it on with: {0}": "Die nächtliche automatische Sicherung ist für diese wiederhergestellte Installation aus. Einschalten mit: {0}",
   "Nightly automatic backup is on: {0}. Turn it off with: {1}": "Die nächtliche automatische Sicherung ist an: {0}. Ausschalten mit: {1}",
   "Nights": "Abende",
   "Nintendo Ghost": "Nintendo-Geist",
