@@ -420,7 +420,10 @@ def restore_new(backup_dir, target, recovery_phrase_file=None, lan_ip=None):
             raise RuntimeError(t("Database restore failed: {0}", error.decode(errors="replace")[:500]))
     restore_runtime_account(target, command)
     print(t("Database and private configuration restored to a new isolated project. Web origin: {0}", origin))
-    if route != "A2_OFFLINE":  # A2 has its own nightly backup (tooling/auto_backup.py)
+    if route == "A2_OFFLINE":  # A2 has its own nightly backup
+        from tooling import auto_backup
+        auto_backup.mark_restored(target)
+    else:
         from tooling import scheduled_backup
         scheduled_backup.after_restore(target)
 

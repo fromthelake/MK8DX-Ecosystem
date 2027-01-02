@@ -264,7 +264,7 @@ class Wizard:
                 job.phase = "backup"
                 root = auto_backup.default_backup_root()
                 root.mkdir(parents=True, exist_ok=True)
-                output = root / (time.strftime("%Y%m%d-%H%M%S") + "-before-update")
+                output = auto_backup.backup_folder(root, self.state, "-before-update")
                 job.log("Making an encrypted backup with your recovery code")
                 auto_backup.backup_with_stored_code(self.state, output)
                 verify_backup(output)

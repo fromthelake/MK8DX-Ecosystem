@@ -394,7 +394,7 @@
    "key": "Backup names an unexpected runtime database account",
    "nl": "De back-up noemt een onverwacht runtime-databaseaccount",
    "places": [
-    "lifecycle.py:438"
+    "lifecycle.py:441"
    ]
   },
   {
@@ -422,14 +422,14 @@
    "key": "Backup verified: {0}, route {1}",
    "nl": "Back-up gecontroleerd: {0}, route {1}",
    "places": [
-    "lifecycle.py:470"
+    "lifecycle.py:473"
    ]
   },
   {
    "key": "Backups made from now on need this new code. Backups made before still open only with the old code: keep that paper with them.",
    "nl": "Back-ups die vanaf nu worden gemaakt hebben deze nieuwe code nodig. Eerder gemaakte back-ups gaan alleen open met de oude code: bewaar dat papier bij die back-ups.",
    "places": [
-    "scheduled_backup.py:963"
+    "scheduled_backup.py:975"
    ]
   },
   {
@@ -704,7 +704,7 @@
    "key": "Does your host already make daily account backups (for example DirectAdmin or JetBackup)? Then you may say no. An own backup still lets you restore yesterday yourself, including the site's keys, without waiting for support.",
    "nl": "Maakt je hostingpartij al dagelijks back-ups van je account (bijvoorbeeld DirectAdmin of JetBackup)? Dan mag je nee zeggen. Met een eigen back-up zet je gisteren nog steeds zelf terug, inclusief de sleutels van de site, zonder op de helpdesk te wachten.",
    "places": [
-    "scheduled_backup.py:894"
+    "scheduled_backup.py:904"
    ]
   },
   {
@@ -1095,7 +1095,7 @@
    "key": "Lifecycle operation refused or failed: {0}",
    "nl": "Beheeractie geweigerd of mislukt: {0}",
    "places": [
-    "lifecycle.py:474"
+    "lifecycle.py:477"
    ]
   },
   {
@@ -1299,7 +1299,7 @@
    "key": "MK8DX can make its own checked backup of the database and the site's keys every night: about 3 MB a day compressed, 14 days and 4 weeks are kept, at most 1 GB, outside public_html.",
    "nl": "MK8DX kan elke nacht zelf een gecontroleerde back-up maken van de database en de sleutels van de site: ongeveer 3 MB per dag gecomprimeerd, 14 dagen en 4 weken worden bewaard, hooguit 1 GB, buiten public_html.",
    "places": [
-    "scheduled_backup.py:892"
+    "scheduled_backup.py:902"
    ]
   },
   {
@@ -1422,7 +1422,7 @@
    "key": "Make and check a backup automatically every night? [Y/n]: ",
    "nl": "Elke nacht automatisch een gecontroleerde back-up maken? [J/n]: ",
    "places": [
-    "scheduled_backup.py:898"
+    "scheduled_backup.py:908"
    ]
   },
   {
@@ -1502,7 +1502,7 @@
    "key": "New backup recovery code (shown only once; write it down and keep it away from this computer): {0}",
    "nl": "Nieuwe herstelcode voor de back-ups (wordt maar één keer getoond; schrijf hem op en bewaar hem niet bij deze computer): {0}",
    "places": [
-    "scheduled_backup.py:961"
+    "scheduled_backup.py:973"
    ]
   },
   {
@@ -1523,22 +1523,22 @@
    "key": "Nightly automatic backup could not be switched on: {0}. Your installation is fine; see the backup chapter of the guide.",
    "nl": "De nachtelijke automatische back-up kon niet worden aangezet: {0}. Je installatie is in orde; zie het hoofdstuk over back-ups in de handleiding.",
    "places": [
-    "scheduled_backup.py:912",
-    "scheduled_backup.py:936"
+    "scheduled_backup.py:922",
+    "scheduled_backup.py:948"
    ]
   },
   {
    "key": "Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
    "nl": "De nachtelijke automatische back-up staat uit voor deze herstelde installatie. Aanzetten met: {0}",
    "places": [
-    "scheduled_backup.py:920"
+    "scheduled_backup.py:932"
    ]
   },
   {
    "key": "Nightly automatic backup is on: {0}. Turn it off with: {1}",
    "nl": "Nachtelijke automatische back-up staat aan: {0}. Uitzetten met: {1}",
    "places": [
-    "scheduled_backup.py:883"
+    "scheduled_backup.py:893"
    ]
   },
   {
@@ -3096,7 +3096,7 @@
    "key": "Write down this backup recovery code and keep it away from this computer: {0}",
    "nl": "Schrijf deze herstelcode voor de back-ups op en bewaar hem niet op deze computer: {0}",
    "places": [
-    "scheduled_backup.py:886"
+    "scheduled_backup.py:896"
    ]
   },
   {

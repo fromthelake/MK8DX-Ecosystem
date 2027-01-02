@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tooling import scheduled_backup as sb
+from tooling.auto_backup import installation_id, mark_restored
 
 DIRECTADMIN_LISTING = (
     "Backup of exampleuser's previous crontab saved to /home/exampleuser/.cron_backups/crontab.1731600000\n"
@@ -181,12 +182,15 @@ class RunTest(unittest.TestCase):
             return sb.run(self.state, quiet=True, now=now or self.now)
 
     def finished(self):
-        return [path.name for path, _ in sb.listed(self.root, "mk8dx-os-0123456789")]
+        return [path.name for path, _ in sb.listed(self.root, self.state)]
+
+    def name(self, stamp, state=None):
+        return f"mk8dx-os-0123456789-{installation_id(state or self.state)}-{stamp}"
 
     def test_success_verifies_records_and_keeps_owner_only(self):
         code, status = self.run_once()
         self.assertEqual(code, sb.EXIT_OK)
-        self.assertEqual(self.finished(), ["mk8dx-os-0123456789-20261115-031500"])
+        self.assertEqual(self.finished(), [self.name("20261115-031500")])
         self.assertEqual(status["lastResult"], "ok")
         self.assertEqual(status["kept"], 1)
         self.assertEqual(len(status["latestBackupSha256"]), 64)
@@ -219,7 +223,7 @@ class RunTest(unittest.TestCase):
             with self.subTest(maker.__name__):
                 code, status = self.run_once(maker, later)
                 self.assertEqual(code, expected)
-                self.assertEqual(self.finished(), ["mk8dx-os-0123456789-20261115-031500"])
+                self.assertEqual(self.finished(), [self.name("20261115-031500")])
                 self.assertFalse(any(p.name.startswith(".partial") for p in self.root.iterdir()))
                 self.assertEqual(status["lastResult"], sb.RESULTS[expected])
                 self.assertEqual(status["lastSuccessUtc"], self.now.isoformat())  # the older success stays known
@@ -241,9 +245,30 @@ class RunTest(unittest.TestCase):
         for day in range(30):
             self.assertEqual(self.run_once(now=self.now + timedelta(days=day))[0], sb.EXIT_OK)
         names = self.finished()
-        self.assertEqual(names[0], "mk8dx-os-0123456789-20261214-031500")  # the newest stays
+        self.assertEqual(names[0], self.name("20261214-031500"))  # the newest stays
         # 14 days, then the newest of each of the 4 ISO weeks before them (Nov 15-30 touches 4 weeks).
         self.assertEqual(len(names), 14 + 4)
+
+    def test_a_restored_copy_with_the_same_project_never_removes_the_originals_backups(self):
+        copy = Path(self.temporary.name) / "copy"
+        write_installation(copy)
+        mark_restored(copy)
+        old = self.root / "mk8dx-os-0123456789-20261114-031500"  # the original's, from 0.2.18 or earlier
+        old.mkdir(parents=True)
+        self.assertEqual(self.run_once()[0], sb.EXIT_OK)
+        settings = {**sb.default_settings("A1"), "backupRoot": str(self.root), "keepDaily": 1, "keepWeekly": 0}
+        sb.save_settings(copy, settings)
+        with patch.object(sb, "make_backup", side_effect=lambda s, r, output: fake_lifecycle_backup(s, output)), \
+                patch.object(sb, "owner_only"):
+            for day in range(3):
+                code, status = sb.run(copy, quiet=True, now=self.now + timedelta(days=day))
+                self.assertEqual((code, status["kept"]), (sb.EXIT_OK, 1))
+        self.assertEqual([p.name for p, _ in sb.listed(self.root, copy)], [self.name("20261117-031500", copy)])
+        # The original still has both of its own, and its retention counts only those.
+        self.assertEqual(self.finished(), [self.name("20261115-031500"), old.name])
+        sb.prune(self.root, self.state, settings)
+        self.assertEqual(self.finished(), [self.name("20261115-031500")])
+        self.assertEqual(len(sb.listed(self.root, copy)), 1)
 
     def test_copy_to_second_folder_and_copy_failure(self):
         copy = Path(self.temporary.name) / "nas"
