@@ -1,6 +1,9 @@
 """The launchers people double-click: they must parse, stay ASCII where Windows reads them as ANSI, and use CRLF."""
+import json
+import os
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -80,6 +83,55 @@ class LauncherTest(unittest.TestCase):
             self.assertIn(words, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
         self.assertNotIn("\r", result.stdout)
+
+
+class PackageVersionTest(unittest.TestCase):
+    """The header names the release the package was made for (PACKAGE_MANIFEST.json); a source checkout has none."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.package = Path(self.temporary.name) / "package"
+        (self.package / "tooling").mkdir(parents=True)
+        for name in ("start-mk8dx.sh", "mk8dx-ui.sh", "mk8dx-ui.ps1"):
+            shutil.copyfile(ROOT / "tooling" / name, self.package / "tooling" / name)
+        (self.package / "PACKAGE_MANIFEST.json").write_text(json.dumps(
+            {"schemaVersion": "mk8dx.host-bundle.v1", "revision": "v9.8.7", "files": {}}, indent=2) + "\n",
+            encoding="utf-8")
+        self.environment = {**os.environ, "MK8DX_LANGUAGE": "en", "MK8DX_PLAIN": "1", "MK8DX_SKIP_COUNTDOWN": "1"}
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_windows_header(self):
+        shells = [shell for shell in (shutil.which("pwsh"), shutil.which("powershell")) if shell]
+        if not shells:
+            self.skipTest("no PowerShell on this host")
+        for shell in dict.fromkeys(shells):
+            command = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                       str(self.package / "tooling" / "mk8dx-ui.ps1"), "-Show", "Header", "-ShowSubtitle", "test"]
+            with self.subTest(shell):
+                shown = subprocess.run(command, capture_output=True, text=True, timeout=120, env=self.environment)
+                self.assertIn("package v9.8.7", shown.stdout, shown.stderr)
+        (self.package / "PACKAGE_MANIFEST.json").unlink()
+        shown = subprocess.run(command, capture_output=True, text=True, timeout=120, env=self.environment)
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertNotIn("package", shown.stdout)
+
+    def test_linux_and_macos_header(self):
+        shell = shutil.which("sh")
+        if shell is None or os.name == "nt":
+            self.skipTest("the sh launcher is for Linux and macOS")
+        stub = Path(self.temporary.name) / "bin"
+        stub.mkdir()
+        # The launcher stops at its first check, right after the header.
+        (stub / "python3").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        (stub / "python3").chmod(0o755)
+        self.environment["PATH"] = f"{stub}{os.pathsep}{self.environment['PATH']}"
+        shown = subprocess.run([shell, str(self.package / "tooling" / "start-mk8dx.sh"),
+                                str(Path(self.temporary.name) / "state")],
+                               capture_output=True, text=True, timeout=120, env=self.environment)
+        self.assertNotEqual(shown.returncode, 0)
+        self.assertIn("package v9.8.7", shown.stdout, shown.stderr)
 
 
 if __name__ == "__main__":

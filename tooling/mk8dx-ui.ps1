@@ -362,6 +362,12 @@ function Write-MK8DXChecker([int]$Width = 46) {
   }
 }
 
+# The release this package was made for (PACKAGE_MANIFEST.json next to tooling); empty in a source checkout.
+function Get-MK8DXPackageRevision {
+  $manifest = Join-Path (Split-Path -Parent $PSScriptRoot) 'PACKAGE_MANIFEST.json'
+  if (-not (Test-Path -LiteralPath $manifest)) { return '' }
+  try { return [string](Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).revision } catch { return '' }
+}
 function Write-Header([string]$Subtitle = '', [string]$Revision = '') {
   # MK8DX in block letters; the 8 in the logo's ribbon colours.
   $tail = '   ' + $Subtitle + $(if ($Revision) { '   ' + (Tr 'package {0}' $Revision) } else { '' })
@@ -664,7 +670,7 @@ if ($Show) {
   }
   switch ($Show) {
     'Intro' {
-      Write-Header $ShowSubtitle
+      Write-Header $ShowSubtitle (Get-MK8DXPackageRevision)
       Show-StartLights
       if ($raceFile) {
         if ($null -eq $script:MK8DXRace) { Start-MK8DXRace }
@@ -672,7 +678,7 @@ if ($Show) {
         try { Set-Content -LiteralPath $raceFile -Value $start -Encoding ascii -ErrorAction Stop } catch { }
       }
     }
-    'Header' { Write-Header $ShowSubtitle }
+    'Header' { Write-Header $ShowSubtitle (Get-MK8DXPackageRevision) }
     'Lap' {
       $before = $script:MK8DXLaps.Count
       Write-Lap $ShowNumber $ShowText

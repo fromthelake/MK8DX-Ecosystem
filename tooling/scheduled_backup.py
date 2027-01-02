@@ -667,7 +667,20 @@ def latest(state: Path) -> Path:
 
 # ---------- schedulers ---------------------------------------------------------------------------
 def task_name(project: str) -> str:
+    """The job name up to 0.2.18; a restored copy can keep the project name, so two copies shared one job."""
     return f"MK8DX automatic backup {project}"
+
+
+def job_name(state: Path) -> str:
+    """Like the A2 jobs (auto_backup.task_name): the name ends in the installation id."""
+    from tooling import auto_backup
+    return auto_backup.task_name(task_name(profile_of(state)["project"]), state)
+
+
+def _remove_old_job(state: Path) -> None:
+    """Remove a job under the old name, but only when it runs for this installation's state folder."""
+    from tooling import auto_backup
+    auto_backup._remove_legacy_task(task_name(profile_of(state)["project"]), state)
 
 
 def cron_id(state: Path) -> str:
@@ -768,9 +781,8 @@ def choose_scheduler(route: str, *, platform: str | None = None) -> str:
 def schedule(state: Path, settings: dict, *, python: str | None = None) -> str:
     from tooling import auto_backup, host_platform
     python = python or sys.executable
-    project = profile_of(state)["project"]
     scheduler = choose_scheduler(route_of(state))
-    name = task_name(project)
+    name = job_name(state)
     if scheduler == "windows-task":
         task = auto_backup._windows_task("other-backup", state, python)
         ok = bool(task and auto_backup._register_task(name, *task, auto_backup._daily(settings["time"])))
@@ -787,13 +799,16 @@ def schedule(state: Path, settings: dict, *, python: str | None = None) -> str:
         ok = True
     if not ok:
         raise BackupError(EXIT_FAILED, f"The {scheduler} scheduler refused the daily backup")
+    if scheduler != "crontab":
+        _remove_old_job(state)
     return scheduler
 
 
 def unschedule(state: Path, scheduler: str | None) -> None:
     from tooling import host_platform
-    project = profile_of(state)["project"]
-    name = task_name(project)
+    name = job_name(state)
+    if scheduler in ("windows-task", "systemd-user", "launchd"):
+        _remove_old_job(state)
     if scheduler == "windows-task":
         quoted = "'" + name.replace("'", "''") + "'"
         _powershell(f"Unregister-ScheduledTask -TaskName {quoted} -Confirm:$false -ErrorAction SilentlyContinue")
@@ -899,8 +914,8 @@ def after_setup(state: Path) -> None:
 
 
 def after_restore(state: Path) -> None:
-    """A restored installation has no schedule. Say so, and do not switch it on: the copy can keep the
-    original's project name, so on the same computer its job would replace the original's."""
+    """A restored installation has no schedule. Say so, and do not switch it on: it can be a test copy next to
+    the original, which would then back up every night as well."""
     state = Path(os.path.abspath(state))
     print(t("Nightly automatic backup is off for this restored installation. Turn it on with: {0}",
             f'python tooling/install.py backup-schedule --state-dir "{state}"'))
